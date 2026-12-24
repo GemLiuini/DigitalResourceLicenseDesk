@@ -39,3 +39,25 @@ def mask(name):
 @register.filter
 def ratio(value, denominator):
     return round(value * 100 / denominator) if denominator else 0
+
+
+# Translated jacket captions for the built-in editions. Newly catalogued items use their own titles.
+COVER_TITLES = {
+    "算法设计与分析": "Algorithm\nDesign",
+    "建筑与城市": "City &\nArchitecture",
+    "全球气候数据集": "Climate\nAtlas",
+    "设计心理学": "Design\nPsychology",
+    "天文学导论": "Astronomy\n101",
+    "自然科学前沿": "Nature\nScience",
+    "深度学习基础": "Deep\nLearning",
+    "山川地理图志": "Earth &\nLandscape",
+    "工程材料数据库": "Materials\nLab",
+    "古典艺术与文明": "Classical\nArt",
+    "流体力学研究": "Fluid\nMechanics",
+    "星空观测档案": "Stellar\nArchive",
+}
+
+
+@register.filter
+def cover_title(title):
+    return COVER_TITLES.get(title, title)

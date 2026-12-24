@@ -1,5 +1,5 @@
 {% load ui %}
 <a class="table-title" href="{% url 'detail' r.pk %}" data-detail>
-  <img src="/static/art/{{r.cover}}.svg" alt="" width="34" height="46">
+  {% include "desk/cover.html" %}
   <div><b>{{r.title}}</b><small>{{r.get_kind_display}} · {{r.subject}}</small></div>
 </a>

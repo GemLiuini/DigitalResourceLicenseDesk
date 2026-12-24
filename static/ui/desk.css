@@ -150,7 +150,16 @@ main.wrap {flex:1;min-width:0;padding-block:28px 24px}
 .resource:hover {box-shadow:0 7px 20px #1436760d;border-color:#c8d6ef}
 .resource-link {display:flex;align-items:center;gap:18px;min-width:0}
 .resource-link:hover h3 {color:var(--blue)}
-.cover {flex:none;width:82px;position:relative;filter:drop-shadow(1px 3px 3px #0f2c5426);transition:transform .22s}
+.cover {flex:none;width:82px;position:relative;container-type:inline-size;filter:drop-shadow(1px 3px 3px #0f2c5426);transition:transform .22s}
+.cover span {position:absolute;top:14%;left:10.7%;right:4%;white-space:pre-line;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;font:bold 13.4cqi/1.04 Arial,var(--sans);letter-spacing:-.018em;color:white;max-height:2.15em}
+.cover-arch span {font-size:11.8cqi;color:#fff7e6}
+.cover span {text-wrap:balance}
+.cover-plant span {color:#18422b}
+.cover-sun span {color:#502714}
+.cover-column span {color:#332a22}
+.cover-form span {color:#151f30}
+.cover-rings span {color:#fff2da}
+.reader-paper h1,.reader-paper>p,.row-copy h3,.notice h3,.resource-detail h2,.resource-detail p,.popover b,.toast {overflow-wrap:anywhere}
 .cover img {width:100%;height:auto;border-radius:3px 6px 6px 3px;aspect-ratio:14/19;box-shadow:0 1px 0 #aeb5bb,0 3px 0 -1px #fff,0 4px 0 -1px #a7afb9}
 .resource-link:hover .cover {transform:translateY(-2px)}
 .card-copy {display:flex;flex:1;flex-direction:column;align-items:flex-start;min-width:0}
@@ -334,6 +343,7 @@ td b,.resource-name {color:var(--ink);font-weight:590}
 tbody tr:hover {background:#f9fbff}
 .table-title {display:flex;align-items:center;gap:13px;color:var(--ink);font-size:14px}
 .table-title img {border-radius:3px}
+.table-title .cover {width:34px;filter:none}
 .table-title b,.resource-name {display:block;max-width:225px;overflow:hidden;text-overflow:ellipsis}
 .table-title:hover b,.resource-name:hover {color:var(--blue)}
 .meter,.meter i {height:4px;width:70px;border-radius:3px;background:#e1e9f5;margin-top:6px}
@@ -384,7 +394,7 @@ tbody tr:hover {background:#f9fbff}
   .resource>.bookmark-form,.resource>.mark {right:8px;top:9px}
   .card-copy h3 {font-size:17px;margin:7px 0 3px}
   .meta {margin-top:9px}
-  .hero::before {background-size:66% auto;background-color:#dcecff;background-position:bottom right}
+  .hero::before {background-size:auto 100%;background-position:bottom right}
   .hero {background:linear-gradient(90deg,#eaf3ff 0%,#bfdafe 100%)}
   .hero::after {background:linear-gradient(92deg,#eaf3ff 34%,#eaf3ff00 63%)}
   .hero-body {padding:29px 30px 32px}
@@ -393,6 +403,24 @@ tbody tr:hover {background:#f9fbff}
   .filters-right {gap:11px}
 }
 @media(max-width:960px) {
+  .search kbd {display:none}
+  .table-scroll table,.table-scroll tbody {display:block}
+  .table-scroll thead {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+  .table-scroll tbody tr {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:11px 9px;align-items:start;padding:17px 19px}
+  .table-scroll .readers-table tr {grid-template-columns:repeat(5,minmax(0,1fr))}
+  .table-scroll .seats-table tr {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .table-scroll tbody tr + tr,.table-tools + .table-scroll,.table-heading + .table-scroll {border-top:1px solid var(--line)}
+  .table-scroll td {display:block;padding:0;border:0;min-width:0;font-size:13px;white-space:normal;overflow-wrap:anywhere}
+  .table-scroll td:not(:first-child,:last-child)::before {content:attr(data-label);font-size:12px;color:var(--sub);display:block;margin-bottom:4px}
+  .table-scroll td:first-child {grid-area:1/1/2/-2;align-self:center}
+  .table-scroll td:last-child {grid-area:1/-2/2/-1;justify-self:end;align-self:center}
+  .table-scroll td[colspan] {grid-column:1/-1;justify-self:center}
+  .table-scroll td:last-child .link {min-height:32px;white-space:nowrap}
+  .table-scroll .table-title {gap:10px}
+  .table-scroll .table-title>div:last-child {min-width:0}
+  .table-scroll .table-title b,.table-scroll .resource-name,.table-scroll .table-title small {max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .table-scroll .table-title b,.table-scroll .resource-name {font-size:15px}
+  .table-scroll .meter {display:none}
   .bar {height:65px;gap:27px}
   .brand {font-size:20px;gap:8px}
   .brand img {width:31px;height:31px}
@@ -452,6 +480,11 @@ tbody tr:hover {background:#f9fbff}
   .form-grid {gap:14px}
 }
 @media(max-width:710px) {
+  .table-scroll tbody tr,.table-scroll .readers-table tr {grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 7px;padding:16px}
+  .table-scroll .row-tools {gap:12px}
+  .table-scroll .table-title .cover {width:30px}
+  .table-scroll td:last-child .link {font-size:13px}
+  .table-scroll td small {font-size:12px}
   :root {--radius:14px}
   body:has(.mainnav) {padding-bottom:calc(64px + env(safe-area-inset-bottom))}
   .wrap {width:calc(100% - 36px)}
@@ -505,8 +538,8 @@ tbody tr:hover {background:#f9fbff}
   .list-mode .card-copy h3 {font-size:15px;margin:0 0 4px}
   .list-mode .card-copy p {font-size:12px}
   .list-mode .kind {display:none}
-  .list-mode .resource>.bookmark-form,.list-mode .resource>.mark {position:absolute;left:11px;top:10px;width:24px;height:24px;background:#ffffffed;border-radius:6px}
-  .list-mode .resource .mark {width:24px;height:24px;display:grid;place-items:center}
+  .list-mode .resource>.bookmark-form,.list-mode .resource>.mark {position:static;width:28px;height:34px}
+  .list-mode .resource .mark {width:28px;height:34px;display:grid;place-items:center}
   .list-mode .mark svg {width:16px}
   .list-mode .card-bottom {width:auto;display:grid;justify-items:end;gap:6px;padding:0;border:0}
   .list-mode .card-bottom .button {font-size:12px;min-width:80px;padding:0 8px;height:29px}
@@ -578,7 +611,7 @@ tbody tr:hover {background:#f9fbff}
   .hero h1 {font-size:23px}
   .hero p {font-size:12.5px}
   .hero::before {background-position:right -72px top -7px;background-size:auto 126px}
-  .hero::after {background:linear-gradient(0deg,#e7f1ff 0%,#e7f1ff 25%,transparent 47%),linear-gradient(92deg,#eaf3ff 14%,#eaf3ffe6 35%,#eaf3ff00 68%)}
+  .hero::after {background:linear-gradient(0deg,#e7f1ff 0%,#e7f1ff 25%,transparent 47%),linear-gradient(92deg,#eaf3ff 14%,#eaf3ffed 44%,#eaf3ff00 68%)}
   .hero-body {padding-inline:15px}
   .kind-tabs span {padding-inline:8px;font-size:13px}
   .kind-tabs {gap:0;justify-content:space-between}
@@ -591,6 +624,10 @@ tbody tr:hover {background:#f9fbff}
   .table-tools select {padding-left:9px;padding-right:24px;background-position:right 6px center}
 }
 @media(max-width:375px) {
+  .list-mode .resource {gap:4px;padding-inline:9px}
+  .list-mode .resource-link {gap:8px}
+  .list-mode .cover {width:38px}
+  .list-mode .card-copy h3 {font-size:14px}
   .wrap {width:calc(100% - 26px)}
   .hero::before {background-position:right -87px top -4px}
   .kind-tabs span {padding-inline:6px;font-size:12px}

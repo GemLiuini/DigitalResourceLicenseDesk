@@ -1,1 +1,5 @@
-<div class="cover"><img src="/static/art/{{r.cover}}.svg" alt="" width="84" height="114"></div>
+{% load ui %}
+<div class="cover cover-{{r.cover}}" aria-hidden="true">
+  <img src="/static/art/{{r.cover}}.svg" alt="" width="84" height="114">
+  <span>{{r.title|cover_title}}</span>
+</div>

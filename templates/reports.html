@@ -19,10 +19,10 @@
 </div>
 <section class="panel">
 <h2 class="table-heading">资源使用明细</h2>
-<div class="table-scroll"><table>
+<div class="table-scroll"><table class="reports-table">
 <thead><tr><th>资源名称</th><th>授权状态</th><th>使用中 / 上限</th><th>已预留</th><th>可申请</th><th>排队中</th><th>7 天申请成功</th><th>余量接口</th></tr></thead>
-<tbody>{% for r in rows %}<tr><td>{% include 'desk/staff_title.html' %}</td><td>{{r.status_text}}</td><td>{{r.used}} / {{r.capacity}}</td>
-<td>{{r.reserved}}</td><td>{{r.available}}</td><td>{{r.waiting}}</td><td>{{r.issues}}</td><td><a class="link" href="{% url 'availability' r.pk %}" target="_blank" rel="noopener">API {% icon 'arrow-up-right' 14 %}</a></td></tr>
+<tbody>{% for r in rows %}<tr><td data-label="资源名称">{% include 'desk/staff_title.html' %}</td><td data-label="授权状态">{{r.status_text}}</td><td data-label="使用中 / 上限">{{r.used}} / {{r.capacity}}</td>
+<td data-label="已预留">{{r.reserved}}</td><td data-label="可申请">{{r.available}}</td><td data-label="排队中">{{r.waiting}}</td><td data-label="7 天申请成功">{{r.issues}}</td><td data-label="余量接口"><a class="link" href="{% url 'availability' r.pk %}" target="_blank" rel="noopener">API {% icon 'arrow-up-right' 14 %}</a></td></tr>
 {% empty %}<tr><td colspan="8"><div class="empty">暂无资源</div></td></tr>{% endfor %}</tbody>
 </table></div></section></section>
 {% endblock %}

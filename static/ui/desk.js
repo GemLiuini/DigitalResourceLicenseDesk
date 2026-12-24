@@ -219,7 +219,8 @@
     } catch { lock(); }
   }
   countDown();
-  if (reader || $("[data-clock]")) setInterval(countDown,1000);
+  // An offer can arrive on an initially empty timer list while the page stays open.
+  if (reader || $(".tabs") || $("[data-clock]")) setInterval(countDown,1000);
   if (reader) {
     setFontSize(Number(get("ld-size")||18));
     setInterval(verify,4000);

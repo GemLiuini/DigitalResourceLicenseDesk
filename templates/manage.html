@@ -13,16 +13,16 @@
 <button class="button soft">{% icon 'sliders-horizontal' 15 %}筛选</button>{% if q or state or kind %}<a class="link" href="{{request.path}}">重置</a>{% endif %}
 </form>
 <div class="table-scroll">
-<table><thead><tr><th>资源名称</th><th>授权状态</th><th>占用 / 上限</th><th>预留</th><th>候补</th><th>单次时长</th><th>授权截止</th><th>操作</th></tr></thead>
+<table class="manage-table"><thead><tr><th>资源名称</th><th>授权状态</th><th>占用 / 上限</th><th>预留</th><th>候补</th><th>单次时长</th><th>授权截止</th><th>操作</th></tr></thead>
 <tbody>
 {% for r in page %}
 <tr>
-<td>{% include 'desk/staff_title.html' %}</td>
-<td><span class="badge {% if r.status != 'open' %}grey{% endif %}">{% if r.paused %}已暂停{% elif r.status == 'expired' %}已过期{% elif r.status == 'pending' %}未生效{% else %}授权中{% endif %}</span></td>
-<td><b>{{r.used}}</b> / {{r.capacity}}<div class="meter"><i style="width:{{r.used|ratio:r.capacity}}%"></i></div></td>
-<td>{{r.reserved}}</td><td>{{r.waiting}}</td><td>{{r.duration}} 分钟</td>
-<td>{{r.valid_until|date:"Y.m.d"}}<small>{{r.valid_until|date:"H:i"}}</small></td>
-<td><div class="row-tools"><a class="link" href="{% url 'edit' r.pk %}">编辑</a>
+<td data-label="资源名称">{% include 'desk/staff_title.html' %}</td>
+<td data-label="授权状态"><span class="badge {% if r.status != 'open' %}grey{% endif %}">{% if r.paused %}已暂停{% elif r.status == 'expired' %}已过期{% elif r.status == 'pending' %}未生效{% else %}授权中{% endif %}</span></td>
+<td data-label="占用 / 上限"><b>{{r.used}}</b> / {{r.capacity}}<div class="meter"><i style="width:{{r.used|ratio:r.capacity}}%"></i></div></td>
+<td data-label="预留">{{r.reserved}}</td><td data-label="候补">{{r.waiting}}</td><td data-label="单次时长">{{r.duration}} 分钟</td>
+<td data-label="授权截止">{{r.valid_until|date:"Y.m.d"}}<small>{{r.valid_until|date:"H:i"}}</small></td>
+<td data-label="操作"><div class="row-tools"><a class="link" href="{% url 'edit' r.pk %}">编辑</a>
 <form action="{% url 'pause' r.pk %}" method="post" {% if not r.paused %}data-confirm="暂停《{{r.title}}》将立即收回全部在用席位并结束相关候补，恢复授权后读者需重新申请。"{% endif %}>
 {% csrf_token %}<input name="revision" value="{{r.version}}" type="hidden">
 <button class="link {% if not r.paused %}warn{% endif %}">{% if r.paused %}恢复{% else %}暂停{% endif %}</button>

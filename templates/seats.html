@@ -12,15 +12,15 @@
 {% if tab == "history" %}
 {% if page %}
 <div class="panel table-scroll">
-<table><thead><tr><th>数字资源</th><th>开始时间</th><th>结束时间</th><th>状态</th><th>操作</th></tr></thead>
-<tbody>{% for s in page %}<tr><td><a href="{% url 'detail' s.resource_id %}" class="resource-name" data-detail>{{s.resource.title}}</a></td><td>{{s.started_at|date:"Y.m.d H:i:s"}}</td><td>{{s.ended_at|date:"Y.m.d H:i:s"}}</td><td><span class="badge grey">{{s.get_reason_display}}</span></td><td><a class="link" href="{% url 'detail' s.resource_id %}" data-detail>查看资源</a></td></tr>{% endfor %}</tbody></table>
+<table class="seats-table"><thead><tr><th>数字资源</th><th>开始时间</th><th>结束时间</th><th>状态</th><th>操作</th></tr></thead>
+<tbody>{% for s in page %}<tr><td data-label="数字资源"><a href="{% url 'detail' s.resource_id %}" class="resource-name" data-detail>{{s.resource.title}}</a></td><td data-label="开始时间">{{s.started_at|date:"Y.m.d H:i:s"}}</td><td data-label="结束时间">{{s.ended_at|date:"Y.m.d H:i:s"}}</td><td data-label="状态"><span class="badge grey">{{s.get_reason_display}}</span></td><td data-label="操作"><a class="link" href="{% url 'detail' s.resource_id %}" data-detail>查看资源</a></td></tr>{% endfor %}</tbody></table>
 </div>
 {% include "desk/pages.html" %}
 {% else %}<div class="panel empty">{% icon 'history' 38 %}<h3>还没有访问记录</h3><p>已释放、到期或收回的席位会显示在这里。</p></div>{% endif %}
 {% elif tab == "waiting" %}
 {% for r in waiting %}
 <article class="panel seat-row">
-  <a href="{% url 'detail' r.pk %}" data-detail>{% include 'desk/cover.html' %}</a>
+  <a href="{% url 'detail' r.pk %}" data-detail aria-label="查看《{{r.title}}》详情">{% include 'desk/cover.html' %}</a>
   <div class="row-copy"><span class="kind kind-{{r.kind}}">{{r.get_kind_display}}</span><h3>{{r.title}}</h3>
     <p>加入时间 {{r.entry.joined_at|date:"m.d H:i"}} <span class="sep">·</span> 每次 {{r.duration}} 分钟</p>
   </div>
@@ -33,7 +33,7 @@
 {% else %}
 {% for r in live %}
 <article class="panel seat-row">
-  <a href="{% url 'reader' r.seat.pk %}">{% include 'desk/cover.html' %}</a>
+  <a href="{% url 'reader' r.seat.pk %}" aria-label="阅读《{{r.title}}》">{% include 'desk/cover.html' %}</a>
   <div class="row-copy"><span class="kind kind-{{r.kind}}">{{r.get_kind_display}}</span><h3>{{r.title}}</h3><p>使用至 {{r.seat.expires_at|date:"m.d H:i:s"}} · 到期自动释放</p></div>
   <div class="remaining">剩余时间<b data-clock="{{r.seat.expires_at|stamp}}">--:--</b></div>
   <div class="row-tools">
