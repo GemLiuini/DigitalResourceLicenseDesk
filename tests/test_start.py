@@ -80,7 +80,8 @@ def test_native_double_click_entry_point(tmp_path):
     )
     command = [str(folder / wrapper), "--port", "8810"]
     if windows:
-        command = [os.environ["COMSPEC"], "/d", "/c", *command]
+        # Keep the quoted path after CALL, so cmd does not strip its outer quotes.
+        command = [os.environ["COMSPEC"], "/d", "/c", "call", *command]
     subprocess.run(command, cwd=tmp_path, check=True, stdin=subprocess.DEVNULL, timeout=30)
     assert json.loads((folder / "args.json").read_text(encoding="utf-8")) == [
         "--open",
