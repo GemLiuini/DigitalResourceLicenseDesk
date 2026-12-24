@@ -1,0 +1,28 @@
+{% extends 'base.html' %}{% load ui %}
+{% block title %}使用报表{% endblock %}
+{% block main %}
+<div class="page-head"><div><h1>使用报表</h1><p>全馆席位概况及近 7 天成功申请次数，按北京时间统计。</p></div>
+<a class="button primary" href="{% url 'export' %}">{% icon 'download' 17 %}导出 CSV</a></div>
+<section data-refresh>{% include 'desk/stats.html' %}
+<div class="charts">
+<section class="panel chart">
+<h2>席位申请趋势</h2><span>近 7 天 · 共 {{issued}} 次</span>
+<div class="plot" role="img" aria-label="近七天成功申请次数">{% for day,n in days %}
+<div class="column"><div><b>{{n}}</b><i style="height:{{n|ratio:peak}}%"></i></div><small>{{day|date:"m.d"}}</small></div>
+{% endfor %}</div>
+</section>
+<section class="panel chart">
+<h2>有效席位分布</h2><span>{{totals.licensed}} 项资源在授权期内</span>
+<div class="donut-box"><div class="ring" style="--active:{{totals.active|ratio:totals.capacity}}%;--reserved:{{totals.reserved|ratio:totals.capacity}}%;"><div><b>{{totals.capacity}}</b>总席位</div></div>
+<ul><li>使用中<b>{{totals.active}}</b></li><li>候补预留<b>{{totals.reserved}}</b></li><li>可申请<b>{{totals.free}}</b></li></ul></div>
+</section>
+</div>
+<section class="panel">
+<h2 class="table-heading">资源使用明细</h2>
+<div class="table-scroll"><table>
+<thead><tr><th>资源名称</th><th>授权状态</th><th>使用中 / 上限</th><th>已预留</th><th>可申请</th><th>排队中</th><th>7 天申请成功</th><th>余量接口</th></tr></thead>
+<tbody>{% for r in rows %}<tr><td>{% include 'desk/staff_title.html' %}</td><td>{{r.status_text}}</td><td>{{r.used}} / {{r.capacity}}</td>
+<td>{{r.reserved}}</td><td>{{r.available}}</td><td>{{r.waiting}}</td><td>{{r.issues}}</td><td><a class="link" href="{% url 'availability' r.pk %}" target="_blank" rel="noopener">API {% icon 'arrow-up-right' 14 %}</a></td></tr>
+{% empty %}<tr><td colspan="8"><div class="empty">暂无资源</div></td></tr>{% endfor %}</tbody>
+</table></div></section></section>
+{% endblock %}

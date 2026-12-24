@@ -1,0 +1,22 @@
+{% extends 'base.html' %}{% load ui %}
+{% block title %}{{r.title}} · 在线阅读{% endblock %}
+{% block bodyclass %}reading{% endblock %}
+{% block main %}
+<section class="reader-shell" data-verify="{% url 'validate-seat' seat.pk %}" data-end="{% url 'seats' %}">
+  <div class="reading-bar panel">
+    <a href="{% url 'seats' %}" class="back">{% icon 'arrow-left' 16 %}我的席位</a>
+    <div class="timer">{% icon 'clock-3' 16 %}剩余 <b data-clock="{{seat.expires_at|stamp}}">--:--</b></div>
+    <div class="font-controls"><button data-size="-1" class="icon-button" aria-label="减小字号">A−</button><button data-size="1" class="icon-button" aria-label="增大字号">A+</button></div>
+    <form method="post" action="{% url 'release' seat.pk %}" data-confirm="释放后将结束本次阅读，席位将优先分配给候补读者。">
+      {% csrf_token %}<button class="button plain">释放席位</button></form>
+  </div>
+  <article class="reader-paper panel">
+    <span class="kind kind-{{r.kind}}">{{r.get_kind_display}}</span>
+    <h1>{{r.title}}</h1><p>{{r.publisher}} · {{r.subject}}</p>
+    <div class="reading-text">{{r.body|linebreaks}}</div>
+    <div class="end-mark">◆</div>
+  </article>
+  <div class="locked panel empty" hidden>{% icon 'lock-keyhole' 35 %}<h3>本次访问已结束</h3><p>请检查席位状态，或返回资源大厅重新申请。</p><a class="button primary" href="{% url 'seats' %}">查看我的席位</a></div>
+</section>
+{% endblock %}
+{% block footer %}{% endblock %}

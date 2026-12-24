@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% load ui %}
+{% block title %}{{r.title}}{% endblock %}
+{% block main %}
+<div class="narrow"><a class="back" href="{% url 'home' %}">{% icon 'arrow-left' 16 %}资源大厅</a>
+<section class="panel" data-refresh>{% include "desk/details.html" %}</section></div>
+{% endblock %}

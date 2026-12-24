@@ -1,0 +1,17 @@
+{% extends 'base.html' %}{% load ui %}
+{% block title %}站内通知{% endblock %}
+{% block main %}
+<section data-refresh class="notice-area">
+<div class="page-head"><div><h1>站内通知</h1><p>候补领取、到期与授权变动提醒</p></div>
+{% if unread %}<form action="{% url 'read-notices' %}" method="post">{% csrf_token %}<button class="button plain">{% icon 'check-check' 16 %}全部标为已读</button></form>{% endif %}
+</div>
+<div class="panel">
+{% for n in page %}
+<article class="notice {% if not n.read_at %}unread{% endif %}">
+  <span class="notice-icon">{% if n.event == 'offer' %}{% icon 'bell-ring' 21 %}{% else %}{% icon 'clock-3' 20 %}{% endif %}</span>
+  <div><h3>{{n.resource.title}}</h3><p>{{n.message}}</p><time>{{n.created_at|date:"Y.m.d H:i:s"}}</time></div>
+  {% if n.event == 'offer' %}<a class="link" href="{% url 'seats' %}?tab=waiting">查看候补 {% icon 'chevron-right' 15 %}</a>{% else %}<a class="link" href="{% url 'detail' n.resource_id %}" data-detail>查看资源 {% icon 'chevron-right' 15 %}</a>{% endif %}
+</article>
+{% empty %}<div class="empty">{% icon 'bell' 37 %}<h3>暂无通知</h3><p>席位到期或候补可领取时，我们会在这里通知你。</p></div>{% endfor %}
+</div>{% include 'desk/pages.html' %}
+</section>{% endblock %}

@@ -1,0 +1,22 @@
+{% extends 'base.html' %}{% load ui %}
+{% block title %}读者管理{% endblock %}
+{% block main %}
+<div class="page-head"><div><h1>读者管理</h1><p>登记读者，查看账户状态和席位使用数量。</p></div>
+<a class="button primary" href="{% url 'new-reader' %}">{% icon 'user-plus' 18 %}新增读者</a></div>
+<section class="panel">
+<form class="table-tools" method="get">
+<label class="search-field">{% icon 'search' 17 %}<input name="q" placeholder="搜索读者名称或账号" aria-label="搜索读者" type="search" maxlength="60" value="{{q}}"></label>
+<button class="button soft">搜索</button>{% if q %}<a href="{{request.path}}" class="link">重置</a>{% endif %}
+</form>
+<div class="table-scroll">
+<table><thead><tr><th>读者</th><th>账号</th><th>账户状态</th><th>使用中</th><th>候补及预留</th><th>登记日期</th><th>操作</th></tr></thead>
+<tbody>
+{% for u in page %}<tr>
+<td><div class="table-title"><span class="avatar">{{u|person|slice:":1"}}</span><b>{{u|person}}</b></div></td>
+<td>{{u.username|mask}}</td><td><span class="badge {% if not u.is_active %}grey{% endif %}">{{u.is_active|yesno:"正常,已停用"}}</span></td><td>{{u.active_count}}</td><td>{{u.waiting_count}}</td>
+<td>{{u.date_joined|date:"Y.m.d"}}</td>
+<td><form action="{% url 'toggle-reader' u.pk %}" method="post" {% if u.is_active %}data-confirm="停用读者“{{u|person}}”会收回其席位并取消所有候补。"{% endif %}>{% csrf_token %}<button class="link {% if u.is_active %}warn{% endif %}">{{u.is_active|yesno:"停用,启用"}}</button></form></td>
+</tr>{% empty %}<tr><td colspan="7"><div class="empty">没有找到读者</div></td></tr>{% endfor %}
+</tbody></table></div>
+</section>{% include 'desk/pages.html' %}
+{% endblock %}

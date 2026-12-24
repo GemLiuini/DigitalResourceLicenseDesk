@@ -1,0 +1,32 @@
+{% extends 'base.html' %}{% load ui %}
+{% block title %}{% if register %}注册读者账号{% elif user.is_authenticated %}切换账号{% else %}登录{% endif %}{% endblock %}
+{% block bodyclass %}auth-page{% endblock %}
+{% block navigation %}<a class="back" href="/">{% icon "arrow-left" 16 %}返回资源大厅</a>{% endblock %}
+{% block main %}
+<div class="auth-shell panel">
+  <aside class="auth-visual">
+    <h2>校园数字资源库</h2><p>查阅馆藏，管理席位与候补。</p>
+  </aside>
+  <div class="auth-inner">
+    <h1>{% if register %}注册读者账号{% elif user.is_authenticated %}切换账号{% else %}登录 LicenseDesk{% endif %}</h1>
+    <p class="sub">{% if register %}已有账号？ <a href="{% url 'login' %}?next={{next_target|urlencode}}">返回登录</a>{% else %}还没有账号？ <a href="{% url 'register' %}?next={{next_target|urlencode}}">注册读者账号</a>{% endif %}</p>
+    <form method="post" class="stack" action="{{request.path}}">
+      {% csrf_token %}<input name="next" value="{{next_target}}" type="hidden">
+      {{ form.non_field_errors }}
+      {% for field in form.visible_fields %}{% include 'desk/field.html' %}{% endfor %}
+      <button class="button primary wide">{% if register %}注册并登录{% else %}登录{% endif %}{% icon 'arrow-right' 18 %}</button>
+    </form>
+    {% if demo_accounts and not register %}
+    <div class="or"><span>本地演示 · 选择身份直接体验</span></div>
+    <div class="demo-users">
+    {% for account in demo_accounts %}
+      <form method="post" action="{% url 'demo' account.code %}">{% csrf_token %}<input type="hidden" name="next" value="{{next_target}}">
+        <button class="demo-button"><span class="avatar {% if account.user.is_staff %}staff{% endif %}">{{account.user.first_name|slice:":1"}}</span><span>{{ account.user.first_name }}<small>{% if account.user.is_staff %}馆员{% else %}学生{% endif %}</small></span>{% icon 'chevron-right' 15 %}</button>
+      </form>
+    {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+{% block footer %}{% endblock %}

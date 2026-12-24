@@ -1,0 +1,64 @@
+{% load static ui %}<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f7fc">
+  <title>{% block title %}资源大厅{% endblock %} · LicenseDesk</title>
+  <link rel="icon" href="{% static 'ui/logo.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'ui/desk.css' %}">
+  <script src="{% static 'ui/desk.js' %}" defer></script>
+</head>
+<body class="{% block bodyclass %}{% endblock %}" data-user="{{user.pk|default:0}}" data-now="{% current_stamp %}">
+<a class="skip" href="#main">跳到正文</a>
+<header class="topbar">
+  <div class="wrap bar">
+    <a href="{% url 'home' %}" class="brand" aria-label="LicenseDesk 资源大厅"><img src="{% static 'ui/logo.svg' %}" width="35" height="35" alt="">LicenseDesk</a>
+    {% block navigation %}
+    <nav aria-label="主导航" class="mainnav">
+      <a href="{% url 'home' %}" {% if section == "home" %}aria-current="page"{% endif %}>{% icon 'library-big' 19 %}资源大厅</a>
+      {% if user.is_staff %}
+      <a href="{% url 'manage' %}" {% if section == "manage" %}aria-current="page"{% endif %}>{% icon 'layers' 19 %}资源管理</a>
+      <a href="{% url 'readers' %}" {% if section == "readers" %}aria-current="page"{% endif %}>{% icon 'users-round' 19 %}读者管理</a>
+      <a href="{% url 'reports' %}" {% if section == "reports" %}aria-current="page"{% endif %}>{% icon 'chart-column-big' 19 %}使用报表</a>
+      {% else %}
+      <a href="{% url 'seats' %}" {% if section == "seats" %}aria-current="page"{% endif %}>{% icon 'armchair' 19 %}我的席位</a>
+      <a href="{% url 'favorites' %}" {% if section == "favorites" %}aria-current="page"{% endif %}>{% icon 'bookmark' 18 %}我的收藏</a>
+      {% endif %}
+    </nav>
+    <div class="actions">
+      {% if user.is_authenticated %}
+      {% if not user.is_staff %}
+      <a class="icon-button bell {% if section == 'notices' %}on{% endif %}" title="站内通知" href="{% url 'notifications' %}" aria-label="通知，{{unread}} 条未读">
+        {% icon 'bell' 21 %}<span data-badge {% if not unread %}hidden{% endif %}>{{unread}}</span>
+      </a><i class="divider"></i>
+      {% endif %}
+      <details class="account">
+        <summary aria-label="账号菜单"><span class="avatar {% if user.is_staff %}staff{% endif %}">{{ user|person|slice:":1" }}</span><span class="name">{{user|person}}</span>{% icon 'chevron-down' 16 %}</summary>
+        <div class="popover">
+          <b>{{user|person}}</b><small>{% if user.is_staff %}馆员{% else %}读者{% endif %} {% if is_demo and user.demo_account %} · 演示账号{% endif %}</small>
+          {% if is_demo %}<a href="{% url 'login' %}">{% icon 'users-round' %}切换账号</a>{% endif %}
+          <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button>{% icon 'log-out' %}退出登录</button></form>
+        </div>
+      </details>
+      {% else %}
+      <a class="button primary login-btn" href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}">{% icon 'user-round' 17 %}登录<span> / 注册</span></a>
+      {% endif %}
+    </div>
+    {% endblock %}
+  </div>
+</header>
+<main id="main" class="wrap">{% block main %}{% endblock %}</main>
+{% block footer %}
+<footer class="wrap footer"><span>LicenseDesk <span class="sep">·</span> 数字资源授权台</span><span>{% if is_demo %}本地演示 <span class="sep">·</span> 示例馆藏{% endif %}</span></footer>
+{% endblock %}
+<div id="toast" aria-live="polite" aria-atomic="true">
+{% for message in messages %}<div class="toast {{message.tags}}" role="status">{% if message.tags == 'error' %}{% icon 'circle-alert' 18 %}{% else %}{% icon 'circle-check' 18 %}{% endif %}{{message}}<button aria-label="关闭提示">{% icon 'x' 16 %}</button></div>{% endfor %}
+</div>
+<dialog id="details" aria-label="资源详情"><button class="icon-button close" data-close aria-label="关闭资源详情">{% icon 'x' 22 %}</button><div id="detail-body"></div></dialog>
+<dialog id="confirm" aria-labelledby="confirm-title">
+  <h2 id="confirm-title">确认操作</h2><p></p>
+  <div class="button-row"><button class="button plain" data-close autofocus>取消</button><button class="button danger" id="yes">确认</button></div>
+</dialog>
+</body>
+</html>

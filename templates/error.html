@@ -1,0 +1,4 @@
+{% extends 'base.html' %}{% load ui %}
+{% block title %}{{code}}{% endblock %}
+{% block main %}<section class="empty panel error-view">{% icon 'circle-alert' 42 %}<h1>{{code}}</h1><p>{{reason}}</p>
+<a href="/" class="button primary">返回资源大厅</a></section>{% endblock %}

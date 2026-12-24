@@ -1,0 +1,50 @@
+{% extends 'base.html' %}{% load ui %}
+{% block title %}{% if favorites %}我的收藏{% else %}资源大厅{% endif %}{% endblock %}
+{% block main %}
+<form method="get" action="{{ request.path }}" id="catalog-filters" class="catalog-filters">
+  <div class="{% if favorites %}page-head favorites-head{% else %}hero{% endif %}">
+    <div class="hero-body">
+    {% if favorites %}<h1>我的收藏</h1><p>已收藏 {{total}} 项数字资源</p>
+    {% else %}
+      <h1>校园数字资源库</h1>
+      <p>探索馆藏，按需申请数字资源访问席位。</p>
+    {% endif %}
+    <div class="search">
+      <label for="search-input">{% icon 'search' 21 %}</label>
+      <input type="search" name="q" value="{{q}}" id="search-input" placeholder="搜索资源名称、提供方或学科" maxlength="100" autocomplete="off" aria-label="搜索资源名称、提供方或学科">
+      <kbd>/</kbd>
+      <button class="button primary">搜索</button>
+    </div>
+    </div>
+  </div>
+  <div class="filters">
+    <fieldset class="kind-tabs" aria-label="资源类型">
+      <label><input type="radio" name="kind" value="" {% if not kind %}checked{% endif %}><span>全部资源</span></label>
+      {% for value,label in kinds %}<label><input type="radio" name="kind" value="{{value}}" {% if kind == value %}checked{% endif %}><span>{{ label }}</span></label>{% endfor %}
+    </fieldset>
+    <div class="filters-right">
+      <label class="switch"><input type="checkbox" name="free" value="1" {% if free %}checked{% endif %}><span></span>仅看可用</label>
+      <label class="sort">{% icon 'arrow-up-down' 15 %}<select name="sort" aria-label="排序方式">
+        <option value="">默认排序</option>
+        <option value="available" {% if sort == "available" %}selected{% endif %}>余量最多</option>
+        <option value="new" {% if sort == "new" %}selected{% endif %}>最新上架</option>
+        <option value="duration" {% if sort == "duration" %}selected{% endif %}>时长最长</option>
+      </select>{% icon 'chevron-down' 14 %}</label>
+      <div class="segmented" aria-label="显示方式"><button type="button" aria-label="网格视图" title="网格视图" data-layout="grid" aria-pressed="true">{% icon 'layout-grid' 17 %}</button><button type="button" data-layout="list" title="列表视图" aria-label="列表视图" aria-pressed="false">{% icon 'list' 19 %}</button></div>
+    </div>
+  </div>
+  <noscript><button class="button plain">应用筛选</button></noscript>
+</form>
+<div data-catalog data-refresh {% if favorites %}data-favorites{% endif %}>
+  {% if q or free or kind %}<div class="match">{{page.paginator.count}} 项结果{% if q %} <span>匹配“{{q}}”</span>{% endif %} <a href="{{request.path}}">清除筛选 {% icon 'x' 14 %}</a></div>{% endif %}
+  {% if page %}
+  <div class="catalog">
+    {% for r in page %}{% include 'desk/card.html' %}{% endfor %}
+  </div>
+  {% include "desk/pages.html" %}
+  {% else %}
+  <div class="panel empty">{% if favorites and not total %}{% icon 'bookmark' 36 %}<h3>还没有收藏资源</h3><p>点击资源右上角的书签，即可在这里找到它。</p><a href="/" class="button primary">前往资源大厅</a>
+  {% else %}{% icon 'search' 34 %}<h3>没有找到匹配的资源</h3><p>换个关键词，或清除筛选再试。</p><a href="{{request.path}}" class="button plain">查看全部</a>{% endif %}</div>
+  {% endif %}
+</div>
+{% endblock %}

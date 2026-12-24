@@ -1,0 +1,34 @@
+{% extends 'base.html' %}{% load ui %}
+{% block title %}{{editing|yesno:"编辑资源,新增资源"}}{% endblock %}
+{% block main %}
+<div class="edit-shell">
+<a class="back" href="{% url 'manage' %}">{% icon 'arrow-left' 16 %}资源管理</a>
+<h1>{{editing|yesno:"编辑资源,新增资源"}}</h1>
+<form method="post" class="edit-form">
+  {% csrf_token %}{{form.revision}}{{form.revision.errors}}{{form.non_field_errors}}
+  <section class="panel editor">
+    <h2>资源信息</h2>
+    <div class="form-grid">
+      {% include 'desk/field.html' with field=form.title %}{% include 'desk/field.html' with field=form.kind %}
+      {% include 'desk/field.html' with field=form.publisher %}{% include 'desk/field.html' with field=form.subject %}
+    </div>
+    <fieldset class="covers"><legend>封面样式</legend>
+    {% for option in form.cover %}{% if option.data.value %}
+      <label title="{{ option.choice_label }}">{{option.tag}}<img alt="{{ option.choice_label }}" src="/static/art/{{option.data.value}}.svg" width="50" height="68"></label>
+    {% endif %}{% endfor %}
+    </fieldset>{{form.cover.errors}}
+    {% include 'desk/field.html' with field=form.summary %}
+    {% include 'desk/field.html' with field=form.body %}
+  </section>
+  <section class="panel editor">
+    <h2>授权规则</h2>
+    <p>授权时间采用北京时间。到达截止时间时，所有在用席位自动失效。</p>
+    <div class="form-grid">
+      {% include 'desk/field.html' with field=form.capacity %}{% include 'desk/field.html' with field=form.duration %}
+      {% include 'desk/field.html' with field=form.valid_from %}{% include 'desk/field.html' with field=form.valid_until %}
+    </div>
+  </section>
+  <div class="button-row"><a href="{% url 'manage' %}" class="button plain">取消</a><button class="button primary">{% icon 'check' 17 %}保存资源</button></div>
+</form>
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% load ui %}
+{% if not user.is_staff %}
+{% if user.is_authenticated %}
+<form method="post" class="bookmark-form" action="{% url 'bookmark' r.pk %}" data-id="{{r.pk}}">
+  {% csrf_token %}<input type="hidden" name="save" value="{% if r.starred %}0{% else %}1{% endif %}">
+  <input type="hidden" name="next" value="{{return_url|default:request.get_full_path}}">
+  <button aria-pressed="{% if r.starred %}true{% else %}false{% endif %}" class="icon-button mark" title="{% if r.starred %}取消收藏{% else %}收藏{% endif %}" aria-label="收藏《{{r.title}}》">{% icon 'bookmark' 19 %}</button>
+</form>
+{% else %}
+<a href="{% url 'login' %}?next={{return_url|default:request.get_full_path|urlencode}}" class="mark icon-button" title="登录后收藏" aria-label="登录收藏《{{r.title}}》">{% icon 'bookmark' 19 %}</a>
+{% endif %}
+{% endif %}

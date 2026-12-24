@@ -1,0 +1,25 @@
+{% load ui %}
+<div class="resource-detail">
+<div class="detail-head">
+  {% include 'desk/cover.html' %}
+  <div><span class="kind kind-{{r.kind}}">{{r.get_kind_display}}</span><h2>{{r.title}}</h2>
+  <p>{{r.publisher}} · {{r.subject}}</p>{% include 'desk/status.html' %}</div>
+</div>
+<div class="facts">
+  <span>许可上限<b>{{r.capacity}} 席</b></span>
+  <span>使用中<b>{{r.used}} 席</b></span>
+  <span>已预留<b>{{r.reserved}} 席</b></span>
+  <span>候补中<b>{{r.waiting}} 人</b></span>
+</div>
+<h3>资源简介</h3><p>{{r.summary}}</p>
+<dl class="detail-lines">
+<dt>单次访问</dt><dd>{{r.duration}} 分钟，到期自动释放</dd>
+<dt>有效期</dt><dd>{{r.valid_from|date:"Y.m.d H:i"}} 至 {{r.valid_until|date:"Y.m.d H:i"}}</dd>
+</dl>
+{% if r.status == "open" and not r.available and not r.seat %}
+<p class="hint">{% if r.entry.hold_until %}已为你预留一个席位，请在 {{r.entry.hold_until|date:"m.d H:i:s"}} 前领取。{% else %}席位已满，暂时无法申请。空位按候补顺序通知，最多保留 {{offer_minutes}} 分钟，逾时顺延。{% endif %}</p>
+{% elif r.status == "expired" %}<p class="hint">许可证已过期，即使有空位也无法申请。</p>
+{% elif r.status == "pending" %}<p class="hint">授权尚未生效，请在授权开始后申请。</p>
+{% elif r.status == "paused" %}<p class="hint">馆员已暂停授权，当前无法申请或候补。</p>{% endif %}
+<div class="detail-actions">{% include 'desk/bookmark.html' %}{% include 'desk/action.html' with expanded=True %}</div>
+</div>

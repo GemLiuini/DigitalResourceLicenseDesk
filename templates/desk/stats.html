@@ -1,0 +1,7 @@
+{% load ui %}
+<div class="stats">
+  <div class="panel"><span class="stat-icon">{% icon 'library-big' 21 %}</span><div>馆藏资源<strong>{{totals.total}} <small>项</small></strong></div></div>
+  <div class="panel"><span class="stat-icon green">{% icon 'armchair' 22 %}</span><div>可申请席位<strong>{{totals.free}} <small>/ {{totals.capacity}}</small></strong></div></div>
+  <div class="panel"><span class="stat-icon purple">{% icon 'book-open' 21 %}</span><div>使用中<strong>{{totals.active}} <small>席</small></strong></div></div>
+  <div class="panel"><span class="stat-icon yellow">{% icon 'hourglass' 21 %}</span><div>排队候补<strong>{{totals.waiting}} <small>人次</small></strong></div></div>
+</div>

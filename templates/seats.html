@@ -1,0 +1,47 @@
+{% extends 'base.html' %}{% load ui %}
+{% block title %}我的席位{% endblock %}
+{% block main %}
+<div class="page-head"><div><h1>我的席位</h1><p>使用结束后及时释放席位，方便其他读者访问。</p></div>
+<a class="button plain" href="{% url 'home' %}">{% icon 'library-big' 17 %}浏览资源</a></div>
+<section data-refresh>
+<div class="tabs">
+<a {% if tab == "active" %}aria-current="page"{% endif %} href="?tab=active">使用中 <span>{{live|length}}</span></a>
+<a {% if tab == "waiting" %}aria-current="page"{% endif %} href="?tab=waiting">我的候补 <span>{{waiting|length}}</span></a>
+<a {% if tab == "history" %}aria-current="page"{% endif %} href="?tab=history">访问记录</a>
+</div>
+{% if tab == "history" %}
+{% if page %}
+<div class="panel table-scroll">
+<table><thead><tr><th>数字资源</th><th>开始时间</th><th>结束时间</th><th>状态</th><th>操作</th></tr></thead>
+<tbody>{% for s in page %}<tr><td><a href="{% url 'detail' s.resource_id %}" class="resource-name" data-detail>{{s.resource.title}}</a></td><td>{{s.started_at|date:"Y.m.d H:i:s"}}</td><td>{{s.ended_at|date:"Y.m.d H:i:s"}}</td><td><span class="badge grey">{{s.get_reason_display}}</span></td><td><a class="link" href="{% url 'detail' s.resource_id %}" data-detail>查看资源</a></td></tr>{% endfor %}</tbody></table>
+</div>
+{% include "desk/pages.html" %}
+{% else %}<div class="panel empty">{% icon 'history' 38 %}<h3>还没有访问记录</h3><p>已释放、到期或收回的席位会显示在这里。</p></div>{% endif %}
+{% elif tab == "waiting" %}
+{% for r in waiting %}
+<article class="panel seat-row">
+  <a href="{% url 'detail' r.pk %}" data-detail>{% include 'desk/cover.html' %}</a>
+  <div class="row-copy"><span class="kind kind-{{r.kind}}">{{r.get_kind_display}}</span><h3>{{r.title}}</h3>
+    <p>加入时间 {{r.entry.joined_at|date:"m.d H:i"}} <span class="sep">·</span> 每次 {{r.duration}} 分钟</p>
+  </div>
+  {% if r.entry.hold_until %}<div class="remaining">优先领取剩余时间<b data-clock="{{r.entry.hold_until|stamp}}">--:--</b></div>
+  {% else %}<div class="remaining queue">当前候补顺序<b>第 {{r.position}} 位</b></div>{% endif %}
+  <div class="row-tools"><form action="{% url 'cancel' r.entry.pk %}" method="post" data-confirm="取消后将失去当前排队位置或预留席位。"><input type="hidden" name="next" value="{{request.get_full_path}}">{% csrf_token %}<button class="button plain">取消候补</button></form>
+  {% if r.entry.hold_until %}{% include 'desk/action.html' %}{% endif %}</div>
+</article>
+{% empty %}<div class="panel empty">{% icon 'hourglass' 36 %}<h3>没有正在候补的资源</h3><p>满额时可加入候补，收到通知后请在 {{offer_minutes}} 分钟内领取席位。</p><a href="/" class="button plain">浏览资源</a></div>{% endfor %}
+{% else %}
+{% for r in live %}
+<article class="panel seat-row">
+  <a href="{% url 'reader' r.seat.pk %}">{% include 'desk/cover.html' %}</a>
+  <div class="row-copy"><span class="kind kind-{{r.kind}}">{{r.get_kind_display}}</span><h3>{{r.title}}</h3><p>使用至 {{r.seat.expires_at|date:"m.d H:i:s"}} · 到期自动释放</p></div>
+  <div class="remaining">剩余时间<b data-clock="{{r.seat.expires_at|stamp}}">--:--</b></div>
+  <div class="row-tools">
+    <form method="post" action="{% url 'release' r.seat.pk %}" data-confirm="释放后将结束本次访问，如需继续阅读须重新申请。">{% csrf_token %}<button class="button plain">释放席位</button></form>
+    {% include 'desk/action.html' %}
+  </div>
+</article>
+{% empty %}<div class="panel empty">{% icon 'armchair' 38 %}<h3>当前没有使用中的席位</h3><p>在资源大厅申请席位后，可以从这里继续阅读。</p><a href="/" class="button primary">前往资源大厅</a></div>{% endfor %}
+{% endif %}
+</section>
+{% endblock %}

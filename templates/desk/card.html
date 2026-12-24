@@ -1,0 +1,17 @@
+{% load ui %}
+<article class="resource panel" data-resource="{{r.pk}}">
+  <a class="resource-link" data-detail href="{% url 'detail' r.pk %}" aria-label="查看《{{r.title}}》详情">
+    {% include 'desk/cover.html' %}
+    <div class="card-copy">
+      <span class="kind kind-{{r.kind}}">{{r.get_kind_display}}</span>
+      <h3 title="{{r.title}}">{{r.title}}</h3>
+      <p>{{r.publisher}}</p>
+      <span class="meta">{% icon 'clock-3' 14 %}{{r.duration}} 分钟 / 次</span>
+    </div>
+  </a>
+  {% include 'desk/bookmark.html' %}
+  <div class="card-bottom">
+    {% include 'desk/status.html' %}
+    {% include 'desk/action.html' %}
+  </div>
+</article>

@@ -1,0 +1,19 @@
+{% load ui %}
+{% if user.is_staff %}
+<a class="button soft" href="{% url 'edit' r.pk %}">{% icon 'square-pen' 15 %}编辑授权</a>
+{% elif r.seat %}
+<a class="button primary" href="{% url 'reader' r.seat.pk %}">{% icon 'book-open' 16 %}继续阅读</a>
+{% elif r.status != "open" %}
+<button class="button muted" disabled>{% if r.status == 'paused' %}已暂停{% elif r.status == 'expired' %}已过期{% else %}未生效{% endif %}</button>
+{% elif r.entry and not r.entry.hold_until %}
+<a class="button amber" href="{% url 'seats' %}?tab=waiting">候补第 {{r.position}} 位</a>
+{% elif user.is_authenticated %}
+<form method="post" action="{% if r.available or r.entry.hold_until %}{% url 'acquire' r.pk %}{% else %}{% url 'wait' r.pk %}{% endif %}">
+  {% csrf_token %}<input type="hidden" name="next" value="{{return_url|default:request.get_full_path}}">
+  {% if r.available or r.entry.hold_until %}
+  <button class="button {% if r.entry.hold_until or expanded %}primary{% else %}soft{% endif %}">{% if r.entry.hold_until %}领取席位{% else %}申请席位{% endif %}{% icon 'arrow-right' 16 %}</button>
+  {% else %}<button class="button amber">{% icon 'hourglass' 15 %}加入候补</button>{% endif %}
+</form>
+{% else %}
+<a href="{% url 'login' %}?next={% url 'detail' r.pk %}" class="button {% if r.available %}{% if expanded %}primary{% else %}soft{% endif %}{% else %}amber{% endif %}">{% if r.available %}申请席位{% icon 'arrow-right' 16 %}{% else %}{% icon 'hourglass' 15 %}加入候补{% endif %}</a>
+{% endif %}

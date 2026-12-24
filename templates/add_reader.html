@@ -1,0 +1,10 @@
+{% extends 'base.html' %}{% load ui %}
+{% block title %}新增读者{% endblock %}
+{% block main %}
+<div class="narrow">
+<a href="{% url 'readers' %}" class="back">{% icon 'arrow-left' 16 %}读者管理</a>
+<form method="post" class="panel editor stack">
+<h1>新增读者</h1>{% csrf_token %}{{ form.non_field_errors }}
+{% for field in form.visible_fields %}{% include 'desk/field.html' %}{% endfor %}
+<div class="button-row"><a class="button plain" href="{% url 'readers' %}">取消</a><button class="button primary">保存读者</button></div>
+</form></div>{% endblock %}
