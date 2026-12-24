@@ -169,6 +169,8 @@ def test_fifo_offer_claim_and_cancel_in_independent_sessions(resource, readers):
     assert b.post("/notifications/read/").url == "/notifications/"
     assert not Notice.objects.filter(read_at=None).exists()
     assert b.post(grant).url.startswith("/read/")
+    history = b.get("/notifications/").content.decode()
+    assert "预留已结束" in history and "查看候补" not in history
     assert c.post(f"/wait/{queue.pk}/cancel/").status_code == 302
     assert not Wait.objects.filter(ended_at=None).exists()
     assert Seat.objects.get(ended_at=None).user == readers[1]

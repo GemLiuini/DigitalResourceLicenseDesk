@@ -376,6 +376,7 @@ tbody tr:hover {background:#f9fbff}
 .ring {display:grid;place-items:center;width:154px;aspect-ratio:1;border-radius:50%;background:conic-gradient(#386ce3 var(--active),#eda63d 0 calc(var(--active) + var(--reserved)),#57baa5 0)}
 .ring>div {background:white;display:grid;place-content:center;width:74%;height:74%;text-align:center;border-radius:50%;color:var(--sub);font-size:13px}
 .ring b {font-size:25px;color:var(--ink)}
+.ring-empty {background:var(--line)}
 .donut-box ul {list-style:none;min-width:125px;display:grid;gap:12px}
 .donut-box li {font-size:14px;color:var(--sub);display:flex;align-items:center;gap:9px}
 .donut-box li::before {content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#386ce3}

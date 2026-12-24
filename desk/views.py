@@ -259,6 +259,7 @@ def validate_seat(request, pk):
             "active": True,
             "expires": int(seat.expires_at.timestamp()),
             "now": int(timezone.now().timestamp()),
+            "unread": request.user.notices.filter(read_at=None).count(),
         }
     )
 
@@ -267,7 +268,7 @@ def validate_seat(request, pk):
 @require_GET
 def notifications(request):
     services.sweep()
-    notices = request.user.notices.select_related("resource").all()
+    notices = queries.notices(request.user)
     return render(
         request,
         "notifications.html",

@@ -4,7 +4,7 @@ from datetime import timedelta
 
 from django.core.paginator import Paginator
 from django.db import transaction
-from django.db.models import Count
+from django.db.models import Count, OuterRef, Subquery
 from django.db.models.functions import TruncDate
 from django.http import Http404
 from django.utils import timezone
@@ -39,6 +39,21 @@ def availability(resource):
 
 def page_of(rows, request, per_page=12):
     return Paginator(rows, per_page).get_page(request.GET.get("page", "1")[:8])
+
+
+def notices(user):
+    # Only link a past offer to the same, still-open queue entry, even after a rejoin.
+    pending = user.waits.filter(
+        resource_id=OuterRef("resource_id"),
+        joined_at__lte=OuterRef("created_at"),
+        ended_at=None,
+        hold_until__isnull=False,
+    )
+    return (
+        user.notices.select_related("resource")
+        .defer("resource__body")
+        .annotate(offer_until=Subquery(pending.values("hold_until")[:1]))
+    )
 
 
 def search(rows, params):

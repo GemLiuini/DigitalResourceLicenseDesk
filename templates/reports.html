@@ -13,7 +13,7 @@
 </section>
 <section class="panel chart">
 <h2>有效席位分布</h2><span>{{totals.licensed}} 项资源在授权期内</span>
-<div class="donut-box"><div class="ring" style="--active:{{totals.active|ratio:totals.capacity}}%;--reserved:{{totals.reserved|ratio:totals.capacity}}%;"><div><b>{{totals.capacity}}</b>总席位</div></div>
+<div class="donut-box"><div class="ring{% if not totals.capacity %} ring-empty{% endif %}" style="--active:{{totals.active|ratio:totals.capacity}}%;--reserved:{{totals.reserved|ratio:totals.capacity}}%;"><div><b>{{totals.capacity}}</b>总席位</div></div>
 <ul><li>使用中<b>{{totals.active}}</b></li><li>候补预留<b>{{totals.reserved}}</b></li><li>可申请<b>{{totals.free}}</b></li></ul></div>
 </section>
 </div>

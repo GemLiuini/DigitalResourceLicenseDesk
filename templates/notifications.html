@@ -9,8 +9,11 @@
 {% for n in page %}
 <article class="notice {% if not n.read_at %}unread{% endif %}">
   <span class="notice-icon">{% if n.event == 'offer' %}{% icon 'bell-ring' 21 %}{% else %}{% icon 'clock-3' 20 %}{% endif %}</span>
-  <div><h3>{{n.resource.title}}</h3><p>{{n.message}}</p><time>{{n.created_at|date:"Y.m.d H:i:s"}}</time></div>
-  {% if n.event == 'offer' %}<a class="link" href="{% url 'seats' %}?tab=waiting">查看候补 {% icon 'chevron-right' 15 %}</a>{% else %}<a class="link" href="{% url 'detail' n.resource_id %}" data-detail>查看资源 {% icon 'chevron-right' 15 %}</a>{% endif %}
+  <div><h3>{{n.resource.title}}</h3>
+    <p>{% if n.event != 'offer' %}{{n.message}}{% elif n.offer_until %}席位已为你保留，请在 {{n.offer_until|date:"m 月 d 日 H:i:s"}} 前领取。{% else %}本次席位预留已结束。{% endif %}</p>
+    <time>{{n.created_at|date:"Y.m.d H:i:s"}}</time>
+  </div>
+  {% if n.event == 'offer' and n.offer_until %}<a class="link" href="{% url 'seats' %}?tab=waiting">查看候补 {% icon 'chevron-right' 15 %}</a>{% else %}<a class="link" href="{% url 'detail' n.resource_id %}" data-detail>查看资源 {% icon 'chevron-right' 15 %}</a>{% endif %}
 </article>
 {% empty %}<div class="empty">{% icon 'bell' 37 %}<h3>暂无通知</h3><p>席位到期或候补可领取时，我们会在这里通知你。</p></div>{% endfor %}
 </div>{% include 'desk/pages.html' %}

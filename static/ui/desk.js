@@ -182,11 +182,15 @@
     document.documentElement.style.setProperty("--reading-size",size+"px");
     set("ld-size",String(size));
   }
-  function lock() {
+  function lock(offline = false) {
     if (!reader || reader.dataset.locked) return;
     reader.dataset.locked = "1";
     $(".reader-paper")?.remove();
     $(".reading-bar")?.remove();
+    if (offline) {
+      $(".locked h3").textContent="暂时无法核验席位";
+      $(".locked p").textContent="阅读已暂停。连接恢复后，请从我的席位继续阅读。";
+    }
     $(".locked").hidden=false;
     if (confirmBox.open) confirmBox.close();
   }
@@ -208,15 +212,21 @@
     if (reader.dataset.locked || document.hidden) return;
     try {
       const response=await fetch(reader.dataset.verify,{cache:"no-store",signal:AbortSignal.timeout(5000)});
-      if (!response.ok) return lock();
+      if (!response.ok) return lock(response.status >= 500);
       const data=await response.json();
       if (!data.active) return lock();
       if (reader.dataset.locked) return;
-      $(".reader-paper").hidden=false;
+      const badge=$("[data-badge]");
+      if (badge) {
+        badge.hidden=!data.unread;
+        badge.textContent=String(data.unread);
+        $(".bell").setAttribute("aria-label",`通知，${data.unread} 条未读`);
+      }
+      $(".reader-paper").hidden=document.hidden;
       $("[data-clock]",reader).dataset.clock=String(data.expires);
       serverOffset=data.now*1000-Date.now();
       countDown();
-    } catch { lock(); }
+    } catch { lock(true); }
   }
   countDown();
   // An offer can arrive on an initially empty timer list while the page stays open.
@@ -226,7 +236,11 @@
     setInterval(verify,4000);
     window.addEventListener("pagehide", () => {const paper=$(".reader-paper"); if (paper) paper.hidden=true;});
     window.addEventListener("pageshow",e=>{if(e.persisted)verify();});
-    document.addEventListener("visibilitychange",verify);
+    document.addEventListener("visibilitychange",()=>{
+      const paper=$(".reader-paper");
+      if (document.hidden && paper) paper.hidden=true;
+      else verify();
+    });
   } else if ($("[data-refresh]")) {
     setInterval(()=>update(),13000);
     document.addEventListener("visibilitychange",()=>{if(!document.hidden)update();});
