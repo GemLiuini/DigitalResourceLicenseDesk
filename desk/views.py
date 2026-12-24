@@ -18,7 +18,7 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 from . import queries, services
 from .context import demo_enabled
 from .forms import LoginForm, RegisterForm
-from .models import Bookmark, DemoAccount, Resource, Seat
+from .models import Bookmark, DemoAccount, Resource
 from .policy import Refusal
 
 
@@ -53,8 +53,9 @@ def reader_only(view):
     return wrapped
 
 
-def login_success(request, user):
+def login_success(request, user, *, demo=False):
     sign_in(request, user)
+    request.session["demo_login"] = demo
     messages.success(request, f"欢迎，{user.first_name or user.username}")
     if user.is_staff:
         return redirect("manage")
@@ -63,16 +64,15 @@ def login_success(request, user):
 
 @require_http_methods(["GET", "POST"])
 def login(request):
-    form = LoginForm(request.POST if request.method == "POST" else None)
+    form = LoginForm()
     if request.method == "POST":
         key = "login-" + request.META.get("REMOTE_ADDR", "")
         attempts = cache.get(key, 0)
-        if attempts >= 12:
-            form.add_error(None, "登录尝试过于频繁，请一分钟后再试。")
-        elif form.is_valid():
+        form = LoginForm(request.POST, throttled=attempts >= 12)
+        if form.is_valid():
             cache.delete(key)
             return login_success(request, form.user)
-        else:
+        if attempts < 12:
             cache.set(key, attempts + 1, 60)
     return render(
         request, "auth.html", {"form": form, "next_target": _destination(request, "home")}
@@ -88,7 +88,7 @@ def demo_login(request, code):
     )
     if account.user.has_usable_password():
         raise PermissionDenied
-    return login_success(request, account.user)
+    return login_success(request, account.user, demo=True)
 
 
 @require_http_methods(["GET", "POST"])
@@ -233,27 +233,10 @@ def action(request, pk, operation):
     return redirect(_destination(request, default))
 
 
-def _live_seat(request, pk):
-    now = services.sweep()
-    return (
-        Seat.objects.select_related("resource")
-        .filter(
-            pk=pk,
-            user=request.user,
-            ended_at=None,
-            expires_at__gt=now,
-            resource__paused=False,
-            resource__valid_from__lte=now,
-            resource__valid_until__gt=now,
-        )
-        .first()
-    )
-
-
 @reader_only
 @require_GET
 def reader(request, pk):
-    seat = _live_seat(request, pk)
+    seat = services.live_seat(request.user, pk, include_content=True)
     if not seat:
         return render(
             request,
@@ -268,7 +251,7 @@ def reader(request, pk):
 def validate_seat(request, pk):
     if not request.user.is_authenticated or request.user.is_staff:
         return JsonResponse({"active": False}, status=403)
-    seat = _live_seat(request, pk)
+    seat = services.live_seat(request.user, pk)
     if not seat:
         return JsonResponse({"active": False}, status=403)
     return JsonResponse(

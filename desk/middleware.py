@@ -1,5 +1,18 @@
+from django.contrib.auth import logout
 from django.http import HttpResponse
 from django.utils.cache import add_never_cache_headers
+
+from .context import demo_enabled
+
+
+class DemoSessionGuard:
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        if request.session.get("demo_login") and not demo_enabled(request):
+            logout(request)
+        return self.get_response(request)
 
 
 class PrivateResponses:

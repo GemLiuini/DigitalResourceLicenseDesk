@@ -108,6 +108,30 @@ def sweep():
 
 
 @transaction.atomic
+def live_seat(user, seat_id, *, include_content=False):
+    """Authorize a read in the same snapshot used for expiry and license checks."""
+    if not user.is_authenticated:
+        return None
+    now = timezone.now()
+    _sync(now)
+    query = Seat.objects.filter(
+        pk=seat_id,
+        user=user,
+        user__is_active=True,
+        user__is_staff=False,
+        ended_at=None,
+        started_at__lte=now,
+        expires_at__gt=now,
+        resource__paused=False,
+        resource__valid_from__lte=now,
+        resource__valid_until__gt=now,
+    )
+    if include_content:
+        return query.select_related("resource").first()
+    return query.only("expires_at").first()
+
+
+@transaction.atomic
 def acquire(user, resource_id):
     _require_reader(user)
     now = timezone.now()
@@ -203,7 +227,7 @@ def save_resource(user, fields, *, resource_id=None, version=None):
     now = timezone.now()
     _sync(now)
     resource = Resource()
-    if resource_id:
+    if resource_id is not None:
         resource = get_object_or_404(Resource, pk=resource_id)
         _check_version(resource, version)
         resource.version += 1
@@ -222,7 +246,7 @@ def save_resource(user, fields, *, resource_id=None, version=None):
     ):
         setattr(resource, key, fields[key])
     resource.full_clean()
-    if resource_id:
+    if resource_id is not None:
         used, reserved = _counts(resource)
         if resource.capacity < used + reserved:
             raise Refusal(

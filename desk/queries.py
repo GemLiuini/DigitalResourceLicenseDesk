@@ -3,6 +3,7 @@
 from datetime import timedelta
 
 from django.core.paginator import Paginator
+from django.db import transaction
 from django.db.models import Count
 from django.db.models.functions import TruncDate
 from django.http import Http404
@@ -93,6 +94,7 @@ def totals(rows):
     }
 
 
+@transaction.atomic
 def report_data():
     rows = inventory()
     today = timezone.localdate()

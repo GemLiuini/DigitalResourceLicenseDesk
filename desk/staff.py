@@ -51,7 +51,7 @@ def manage(request):
 @staff_only
 @require_http_methods(["GET", "POST"])
 def edit(request, pk=None):
-    instance = get_object_or_404(Resource, pk=pk) if pk else None
+    instance = get_object_or_404(Resource, pk=pk) if pk is not None else None
     form = ResourceForm(request.POST if request.method == "POST" else None, instance=instance)
     if request.method == "POST" and form.is_valid():
         try:

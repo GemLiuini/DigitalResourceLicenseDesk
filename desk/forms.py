@@ -11,6 +11,10 @@ from .models import Resource
 
 
 class LoginForm(forms.Form):
+    def __init__(self, *args, throttled=False, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.throttled = throttled
+
     username = forms.CharField(
         label="账号",
         max_length=32,
@@ -27,6 +31,8 @@ class LoginForm(forms.Form):
 
     def clean(self):
         data = super().clean()
+        if self.throttled:
+            raise forms.ValidationError("登录尝试过于频繁，请一分钟后再试。")
         if "username" in data and "password" in data:
             self.user = authenticate(username=data["username"].lower(), password=data["password"])
             if self.user is None:

@@ -6,7 +6,19 @@ import os
 import threading
 import webbrowser
 from contextlib import closing
+from http.client import HTTPConnection, HTTPException
 from socket import socket
+
+
+def existing_desk(host, port):
+    """Only reuse a running LicenseDesk process, never redirect to an unrelated service."""
+    try:
+        with closing(HTTPConnection(host, port, timeout=2)) as probe:
+            probe.request("HEAD", "/static/ui/logo.svg")
+            response = probe.getresponse()
+            return response.status == 200 and response.getheader("Server") == "LicenseDesk"
+    except (OSError, HTTPException):
+        return False
 
 
 def tick(stop):
@@ -35,8 +47,13 @@ def main():
     if not 1 <= args.port <= 65535:
         parser.error("请输入 1 到 65535 之间的端口。")
     host = "127.0.0.1"
+    url = f"http://{host}:{args.port}/"
     with closing(socket()) as probe:
         if probe.connect_ex((host, args.port)) == 0:
+            if args.open and not args.no_demo and existing_desk(host, args.port):
+                print(f"LicenseDesk 正在运行 · {url}")
+                webbrowser.open(url)
+                return
             parser.error(f"端口 {args.port} 已有服务运行，请检查已有窗口或指定 --port。")
     os.environ.setdefault("DJANGO_SETTINGS_MODULE", "licensedesk.settings")
     os.environ["LICENSEDESK_DEMO"] = "0" if args.no_demo else "1"
@@ -62,7 +79,6 @@ def main():
     stop = threading.Event()
     worker = threading.Thread(target=tick, args=(stop,), daemon=True)
     worker.start()
-    url = f"http://{host}:{args.port}/"
     print(f"LicenseDesk · {url}   按 Ctrl+C 停止", flush=True)
     if args.open:
         threading.Timer(0.75, lambda: webbrowser.open(url)).start()
