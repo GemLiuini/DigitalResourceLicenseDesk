@@ -1,7 +1,10 @@
 .venv/
+.venv-*/
 *.py[cod]
 __pycache__/
 .var/
+.var-*/
+secret.key
 *.sqlite3*
 .pytest_cache/
 .ruff_cache/
