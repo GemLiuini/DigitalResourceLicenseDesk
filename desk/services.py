@@ -9,7 +9,7 @@ from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 
-from .models import Notice, Resource, Seat, Wait
+from .models import Notice, ReaderRevision, Resource, Seat, Wait
 from .policy import LicensePolicy, Refusal
 
 
@@ -270,12 +270,19 @@ def save_resource(user, fields, *, resource_id=None, version=None):
 
 
 @transaction.atomic
-def toggle_reader(staff, user_id):
+def set_reader_active(staff, user_id, *, active: bool, version: int):
     _require_staff(staff)
     user = get_object_or_404(User, pk=user_id, is_staff=False, is_superuser=False)
+    if user.is_active == active:
+        return user
+    revision, _ = ReaderRevision.objects.get_or_create(user=user)
+    if revision.version != version:
+        raise Refusal("读者状态已更新，请刷新后再操作。", "stale")
     now = timezone.now()
     _sync(now)
-    user.is_active = not user.is_active
+    revision.version += 1
+    revision.save(update_fields=["version"])
+    user.is_active = active
     user.save(update_fields=["is_active"])
     if not user.is_active:
         changed = set()

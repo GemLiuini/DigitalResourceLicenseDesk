@@ -30,7 +30,7 @@ def test_deactivate_reader_hands_off_a_vacancy(client, resource, readers, staff)
     s, _ = svc.acquire(readers[0], resource.pk)
     svc.join_waitlist(readers[1], resource.pk)
     client.force_login(readers[0])
-    svc.toggle_reader(staff, readers[0].pk)
+    svc.set_reader_active(staff, readers[0].pk, active=False, version=0)
     assert client.get(f"/api/seats/{s.pk}/").status_code == 403
     with pytest.raises(Refusal):
         svc.acquire(readers[0], resource.pk)
