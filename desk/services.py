@@ -76,7 +76,8 @@ def _promote(resource, now):
     for entry in list(queue[:free]):
         entry.hold_until = until
         entry.save(update_fields=["hold_until"])
-        deadline = timezone.localtime(until).strftime("%m 月 %d 日 %H:%M:%S")
+        # Windows strftime may reject literals outside the system code page.
+        deadline = "{0:%m} 月 {0:%d} 日 {0:%H:%M:%S}".format(timezone.localtime(until))
         _notify(entry, "offer", f"席位已为你保留，请在 {deadline} 前领取。", now)
 
 

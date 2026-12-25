@@ -73,7 +73,10 @@ def test_reservation_is_fifo_private_and_cannot_be_taken(resource, readers, cloc
     assert svc.release(a, seat.pk)
     info = svc.inventory(c)[0]
     assert (info.reserved, info.available, info.waiting, info.position) == (1, 0, 1, 1)
-    assert b.notices.get().event == "offer"
+    notice = b.notices.get()
+    assert notice.event == "offer"
+    deadline = timezone.localtime(Wait.objects.get(pk=entry.pk).hold_until)
+    assert f"{deadline.month:02} 月 {deadline.day:02} 日 {deadline:%H:%M:%S}" in notice.message
     assert c.notices.count() == 0
     for other in (c, d):
         with pytest.raises(Refusal, match="已满"):
