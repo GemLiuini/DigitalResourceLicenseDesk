@@ -8,7 +8,7 @@
 
 ### 1. 取得代码
 
-这是私有仓库。请使用已获仓库访问权限的 GitHub 账号。安装 [Git for Windows](https://git-scm.com/install/windows) 和 [Python for Windows](https://www.python.org/downloads/windows/)，建议选择 64 位 Python 3.12、3.13 或 3.14 的常规安装包。安装后重新打开 PowerShell。
+这是公开仓库，无需登录 GitHub 或接受邀请即可克隆和下载。安装 [Git for Windows](https://git-scm.com/install/windows) 和 [Python for Windows](https://www.python.org/downloads/windows/)，建议选择 64 位 Python 3.12、3.13 或 3.14 的常规安装包。安装后重新打开 PowerShell。
 
 在准备存放项目的目录中执行以下命令。已经克隆仓库的同学可以跳到下一节更新和启动。
 
@@ -18,7 +18,7 @@ cd DigitalResourceLicenseDesk
 .\start.bat
 ~~~
 
-也可以在 GitHub 页面选择 **Code → Download ZIP**，完整解压后双击根目录的 **start.bat**。下载 ZIP 的方式无需 Git，后续更新代码需要重新下载。
+如果只想运行项目，安装 Python 后即可[下载最新版源码 ZIP](https://github.com/GemLiuini/DigitalResourceLicenseDesk/archive/refs/heads/main.zip)，完整解压后双击根目录的 **start.bat**。下载 ZIP 的方式无需 Git，后续更新代码需要重新下载。
 
 ### 2. 启动与停止
 
@@ -125,7 +125,7 @@ python3 start.py --open
 
 | 现象 | 处理方法 |
 | --- | --- |
-| GitHub 提示 `Repository not found` 或 403 | 确认登录的账号已获私有仓库访问权限，且已接受协作邀请。 |
+| 可以克隆，但 `git push` 提示 403 | 公开仓库允许任何人读取。直接推送到本仓库需要使用已获写入权限的账号，也可以先 Fork，再提交 Pull Request。 |
 | 找不到 Python，或版本过低 | 在新开的 PowerShell 执行 `py -3 --version` 或 `python --version`。安装完整版 Python 3.11 或更新版本后重试。可参考 [Django 的 Windows 安装指南](https://docs.djangoproject.com/en/5.2/howto/windows/)。 |
 | 电脑上有多个 Python 版本 | 首次启动前可以执行 `py -3.12 -m venv .venv` 指定已安装的 3.12，再运行 `.\start.bat`。 |
 | 首次安装依赖失败 | 检查网络和命令窗口中的原始错误。可在项目目录执行手动安装步骤，再运行 `.\start.bat`。 |
@@ -134,6 +134,8 @@ python3 start.py --open
 | 切换账号后旧表单提交失败 | 刷新原页面后重新操作。若要同时登录两位读者，使用普通窗口和隐私窗口。 |
 
 ## G5 团队与分工
+
+本页对所有人可见。请在公开版本中隐藏完整学号，课程要求的完整信息可在私下提交的材料中填写。
 
 | 成员 | 姓名 | 学号 | GitHub | 负责模块 |
 | --- | --- | --- | --- | --- |
