@@ -1,0 +1,428 @@
+% G5 Team report. Compile with pdfLaTeX and BibTeX or Tectonic.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in,headheight=15pt]{geometry}
+\usepackage{graphicx,booktabs,tabularx,longtable,enumitem,amsmath,xcolor,listings,caption,float,tikz,fancyhdr}
+\usepackage{hyperref}
+\usetikzlibrary{arrows.meta,positioning}
+\definecolor{ink}{HTML}{182D4C}
+\definecolor{blue}{HTML}{244CBD}
+\definecolor{ice}{HTML}{EAF0FE}
+\definecolor{teal}{HTML}{006C66}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=teal,citecolor=teal,pdftitle={Digital Resource License Desk},pdfauthor={BJUT TFSE G5}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}BJUT \quad TFSE \quad Fall 2026}
+\fancyhead[R]{\small\sffamily\color{blue}G5 \quad LicenseDesk}
+\fancyfoot[L]{\footnotesize\sffamily Digital Resource License Desk}
+\fancyfoot[R]{\small\sffamily\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\renewcommand{\arraystretch}{1.22}
+\renewcommand{\tabularxcolumn}[1]{>{\raggedright\arraybackslash}p{#1}}
+\setlist{nosep,leftmargin=*}\setcounter{tocdepth}{1}
+\captionsetup{font=small,labelfont=bf}
+\lstset{basicstyle=\small\ttfamily,breaklines=true,columns=fullflexible,keepspaces=true,backgroundcolor=\color{ice},xleftmargin=5pt,xrightmargin=5pt}
+\newcommand{\key}[1]{\textbf{\color{ink}#1}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\page}{\clearpage}
+\newcommand{\fig}[3]{\begin{figure}[H]\centering\includegraphics[width=#2\linewidth]{figures/#1.png}\caption{#3}\end{figure}}
+\tikzset{unit/.style={draw=blue,rounded corners=2pt,fill=ice,minimum height=9mm,align=center,font=\small\sffamily},flow/.style={-{Stealth[length=2mm]},thick,ink},lab/.style={font=\footnotesize\sffamily,fill=white,inner sep=2pt}}
+\newcommand{\groupname}{G5 Project Team}
+\IfFileExists{authors.tex}{\input{authors.tex}}{}
+\begin{document}
+\thispagestyle{empty}
+{\sffamily\color{blue}\bfseries BEIJING UNIVERSITY OF TECHNOLOGY \hfill G5}\par
+\vspace{10mm}
+{\sffamily\bfseries\color{ink}\fontsize{31}{36}\selectfont Digital Resource\\[3pt]License Desk\par}
+\vspace{4mm}
+{\Large\sffamily Fair access to a shared digital collection\par}
+\vspace{9mm}
+{\large \groupname\par}
+Theoretical Foundations of Software Engineering, Fall 2026\\
+Week 12 project report \hfill 25 December 2026
+\vspace{4mm}
+\begin{abstract}
+A single digital license can serve many readers over time. When its last reader leaves, an immediate grant to a newcomer can displace a student already in the queue. Our Django application counts outstanding offers against capacity and exchanges a valid offer for a reading session in one SQLite transaction. The public availability API exposes the difference between idle and assignable seats. Five simultaneous requests for one seat produced one grant and four refusals. A three-session browser test confirmed that a release with a waiting reader left zero seats available to newcomers. We relate these observations to a bounded model, examine two defects found during review and identify the limits of a single-host deployment.
+\end{abstract}
+\key{Keywords}\quad concurrent licensing, FIFO, transaction isolation, software testing, model checking
+\vfill
+\key{Code under test}\quad \href{https://github.com/GemLiuini/DigitalResourceLicenseDesk/commit/c4c77b5}{\texttt{c4c77b5}}\quad Python 3.11.3, Django 5.2.20, SQLite\\
+\key{Repository}\quad \url{https://github.com/GemLiuini/DigitalResourceLicenseDesk}
+\page
+\tableofcontents
+\vfill
+\key{Evidence and scope.} Sections 1--12 consolidate the engineering documents following the course sequence. Sections 13--14 describe operation and limitations. The appendices link the implementation to the stories, talk and retrospective weekly records. All demonstration identities and resource texts are fictional.
+\page
+\section{Introduction and product vision}
+A student finds an online astronomy course moments before a tutorial. Its one concurrent seat appears free in two browsers. A librarian needs to honor the license while giving the next student a predictable turn. Both readers should understand what happened without seeing each other's identity.
+
+\key{Product vision.} LicenseDesk lets students discover licensed resources, request a timed session and wait for a private offer. Librarians set the permitted interval and capacity and inspect aggregate use. The product covers digital texts and simulated course content. Physical fines, payments, external publisher authentication and digital rights enforcement fall outside this release.
+
+\key{Success criteria.} For five simultaneous attempts at a single seat, exactly one must succeed. At the license deadline, a new read must fail. For 1,000 local catalog entries, the team targets a search p95 below 500 ms and an availability p95 below 200 ms.
+\fig{catalog}{0.85}{The local catalog shows license status and remaining capacity. The astronomy course in the second row has one seat.}
+Sommerville's product perspective motivates the user stories and measurable goals \cite{sommerville2019}. Pressman's work products guide the modeling, review and test evidence \cite{pressman2010}. We use the same last-seat scenario throughout.
+\page
+\section{Process choice}
+We used short implementation increments with explicit acceptance criteria for risky changes. The sequence below reconstructs the visible Git history. The retrospective records describe a Scrum-inspired process. The available evidence does not establish that the group held every planned meeting or submitted each record during its assigned week.
+
+\begin{table}[H]\caption{Framework activities applied to G5.}\small
+\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule
+Activity & Team practice & Evidence or acceptance condition\\\midrule
+Communication & Refine two reader and staff perspectives & Agree that an offer protects a place in line.\\
+Planning & Rank the backlog by risk & Make expiry and capacity mandatory. Treat favorites as optional.\\
+Modeling & Trace the request lifecycle & Identify the illegal second grant and model cancellation.\\
+Construction & Deliver a working vertical slice & Run policy, database and HTTP tests together.\\
+Deployment & Review a reproducible candidate & Verify the demo, submit a PR and tag the accepted commit after review.\\\bottomrule
+\end{tabularx}\end{table}
+\subsection{Why incremental development fits}
+A purely sequential approach would delay feedback on double allocation until the web interface and storage layer met. We put the rule in a separate module and tested it before exercising concurrent HTTP clients. A full spiral process would cost more coordination than this local teaching application needs.
+
+\begin{table}[H]\caption{Selected checkpoints visible in the repository.}\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+Commit & Change that can be inspected\\\midrule
+\code{2871c46} & Persistent seats and wait records with transactional allocation.\\
+\code{2454217} & Browser workflows, reports and local server.\\
+\code{2dc6419} & Independent sessions, concurrent requests and restart checks.\\
+\code{d32fd51} & Operating instructions and the baseline used in the original notes.\\
+\code{90dc5fc} & Repository ownership policy. Application code unchanged.\\
+\code{c4c77b5} & Reader revisions, contention handling, CI and regression tests.\\\bottomrule
+\end{tabularx}\end{table}
+\key{Definition of done.} Each changed rule needs a passing test, updated documentation and independent review. The project distinguishes local verification from team acceptance. Closing the review is a release decision.
+\page
+\section{Requirements engineering}
+\subsection{Stakeholders and constraints}
+\key{Lin, a student,} wants quick access before class and a fair second chance after refusal. \key{Xu, a librarian,} needs to change a license without accidentally invalidating existing grants. These personas illustrate the requirements. We did not conduct a user survey. A privacy constraint shared by both roles excludes student identifiers from public availability responses.
+\begin{table}[H]\caption{Selected requirements and acceptance criteria.}\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+Requirement & Observable behavior\\\midrule
+FR-03 & The system shall search resource metadata and keep the full text out of catalog results.\\
+FR-04, 06 & The system shall grant a seat only while the license is open and capacity permits. A repeated valid request shall reuse the existing grant.\\
+FR-05, 09 & Release or expiry shall end subsequent access through the old reading URL.\\
+FR-07, 08 & The first waiting reader shall receive an exclusive offer for at most five minutes, subject to the license deadline.\\
+FR-10, 11 & Only staff shall configure licenses or export aggregate usage reports.\\
+FR-14 & The public endpoint shall return exactly nine resource fields and no reader details.\\\bottomrule
+\end{tabularx}\end{table}
+\subsection{Priority and four Must stories}
+\begin{enumerate}
+\item US-03. As a student, I want to find an available course. A keyword search returns matching resources with their status.
+\item US-04. As a student, I want a seat. If another reader takes the last one, the server refuses my request.
+\item US-05. As a reader, I want to return my seat early. After release, my old URL must return HTTP 403.
+\item US-06. As a waiting reader, I want priority when a seat opens. A newcomer cannot consume my offer.
+\end{enumerate}
+Favorites are a Should feature. A public API is the chosen creative increment. A future campus identity integration is optional. Payment and physical circulation remain excluded.
+\subsection{Use case UC-04}
+An authenticated student selects a resource. The service synchronizes expired records, verifies the interval and checks existing access. It returns a current seat or creates a new one. A full license offers the student a separate wait action. A paused or expired license blocks admission even if the active count is zero.
+\page
+\section{Requirements modeling}
+\begin{table}[H]\caption{Selected class responsibilities and collaborators.}\small
+\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule
+Class & Responsibility & Collaborators\\\midrule
+Resource & Store capacity, duration and validity & LicensePolicy, Seat, Wait\\
+LicensePolicy & Decide eligibility and end time & Resource, allocation service\\
+Seat & Record a time-bounded grant and end reason & User, Resource\\
+Wait & Track queue position or a private offer & User, Resource, Notice\\
+Notice & Notify only the intended account & Wait, Seat, User\\\bottomrule
+\end{tabularx}\end{table}
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+\node[unit] (u) at (0,0) {User};
+\node[unit] (r) at (11,0) {Resource};
+\foreach \id/\y/\label in {s/1.2/Seat,w/0/Wait,n/-1.2/Notice}{
+\node[unit,minimum width=24mm] (\id) at (5.5,\y) {\label};
+\draw[flow] (u.east)--node[lab]{1 to many}(\id.west);
+\draw[flow] (r.west)--node[lab]{1 to many}(\id.east);}
+\end{tikzpicture}
+\caption{Each seat, queue entry and notice belongs to one user and one resource. The database also limits live records per user and resource.}
+\end{figure}
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+\node[unit] (q) at (0,0) {Queued};
+\node[unit] (o) at (5,0) {Reserved};
+\node[unit] (a) at (10,0) {Active seat};
+\node[unit] (c) at (2.5,-2.2) {Closed wait};
+\node[unit] (e) at (10,-2.2) {Ended seat};
+\draw[flow] (q)--node[lab]{first in line}(o);
+\draw[flow] (o)--node[lab]{claim}(a);
+\draw[flow] (q)--node[lab,pos=.42]{cancel}(c);
+\draw[flow] (o)--node[lab,pos=.4]{lapse}(c);
+\draw[flow] (a)--node[lab]{release or expire}(e);
+\end{tikzpicture}
+\caption{The waitlist path. A claim closes the wait and creates a seat atomically. Direct admission skips the queue when capacity is free.}
+\end{figure}
+\key{Epic and feature decomposition.} Discovery includes metadata search (US-03). Circulation includes acquisition and release (US-04 and US-05). Fair access includes offers and cancellation (US-06). Administration, privacy and integration add staff controls, protected reading and availability. A paused license revokes access and closes open waits.
+\page
+\section{Design concepts and reliable programming}
+\subsection{Information hiding}
+The policy module hides interval, capacity and deadline decisions behind a small interface \cite{parnas1972}. It receives the time and counts as inputs. Database writes, messages and web redirects belong elsewhere. A test can check the exact deadline without sleeping or starting the server.
+\begin{lstlisting}[language=Python,caption={Admission logic in LicensePolicy.grant\_until, with line wrapping adjusted.}]
+self.require_open(now)
+if used >= self.capacity or (
+    not owns_hold and used + reserved >= self.capacity
+):
+    raise Refusal("...", "full")
+return min(self.valid_until,
+           now + timedelta(minutes=self.minutes))
+\end{lstlisting}
+The listing abbreviates the Chinese refusal message. Only the service establishes ownership of a current offer. The client cannot declare its own reservation.
+\begin{table}[H]\caption{Validation at the application boundary.}\small
+\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule
+Input & Required condition & Failure behavior\\\midrule
+Capacity & Integer from 1 to 999 and no lower than existing commitments & Reject the edit and preserve current grants.\\
+Session length & Integer from 1 to 1,440 minutes & Reject invalid configuration.\\
+License dates & Start precedes end, with timezone-aware comparison & Reject invalid dates. Shortening a valid interval clips active deadlines.\\
+Record ID & Positive signed SQLite key & Invalid paths do not resolve.\\
+Reader change & Explicit target and a current revision for a state change & Reject malformed data or request a refresh.\\\bottomrule
+\end{tabularx}\end{table}
+\subsection{A repeated request must be safe}
+The original staff action inverted a Boolean. A duplicate disable could therefore re-enable the account. The new form submits a desired state and revision. A request for the current state has no effect. A conflicting older revision cannot change the account, even after a disable and re-enable cycle. Existing accounts begin at revision zero. The first change creates the revision row.
+\page
+\section{Architecture}
+The application uses a layered modular monolith. The local launcher hosts Django with Waitress. WhiteNoise serves bundled assets. A browser can use the catalog and the public endpoint against the same database.
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+\node[unit,minimum width=12cm] (ui) at (0,0) {Browser sessions and API clients};
+\node[unit,minimum width=12cm] (web) at (0,-1.4) {Django views, role checks, forms and JSON responses};
+\node[unit,minimum width=6.6cm] (svc) at (-2.7,-2.95) {Application services and queries};
+\node[unit,minimum width=3.55cm] (pol) at (4.2,-2.95) {LicensePolicy};
+\node[unit,minimum width=6.6cm] (db) at (-2.7,-4.5) {Django ORM and SQLite};
+\draw[flow] (ui)--node[lab]{HTTP}(web);
+\draw[flow] (-2.7,-1.86)--(svc.north);
+\draw[flow] (svc)--node[lab]{rules}(pol);
+\draw[flow] (svc)--node[lab]{atomic update}(db);
+\end{tikzpicture}
+\caption{The application service owns the transaction. The policy has no database dependency.}
+\end{figure}
+\subsection{Two clients request the final seat}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=1cm,y=0.84cm]
+\foreach \x/\who in {0/Lin,3.3/Zhou,7.2/Service,12/SQLite}{
+\node[font=\sffamily\bfseries\small,ink]at(\x,0){\who};\draw[gray,dashed](\x,-.36)--(\x,-4.55);}
+\draw[flow](0,-.65)--node[lab]{request}(7.2,-.65);
+\draw[flow](7.2,-1.35)--node[lab]{lock, check, grant}(12,-1.35);
+\draw[flow](3.3,-2.05)--node[lab]{request}(7.2,-2.05);
+\draw[flow](12,-2.75)--node[lab]{commit first seat}(7.2,-2.75);
+\draw[flow](7.2,-3.45)--node[lab]{check again}(12,-3.45);
+\draw[flow](7.2,-4.15)--node[lab]{full}(3.3,-4.15);
+\end{tikzpicture}
+\caption{One possible ordering. SQLite serializes writers before they count seats. Either reader can win.}
+\end{figure}
+\key{Trade-off.} An immediate transaction keeps grants, offers and notifications consistent. Separate services would require coordination across stores. One writer also limits throughput. A larger deployment would need load tests and a new concurrency design before any service split.
+
+\page
+\section{Security and privacy}
+Authentication identifies the account. Authorization asks whether that account may perform a particular operation on this resource now. A valid session alone cannot open someone else's reading URL. Each read checks the owner, account status, seat expiry and license interval on the server.
+\begin{table}[H]\caption{Threats, controls and remaining limits.}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{31mm}XX@{}}\toprule
+Threat & Control & Residual risk or test\\\midrule
+Reading another user's material & Filter by user and active seat. Return 403 on denial. & A copied URL gives no access. Previously seen text cannot be recalled.\\
+Unauthorized staff action & Check staff privileges before edits and exports. & Reader requests to privileged routes return 403.\\
+A forged form & Apply CSRF checks to state changes. & Test a request without a valid token.\\
+Student identity disclosure & Restrict the public response to resource data. Aggregate CSV reports. & Review all nine API fields and avoid including logins in shared logs.\\
+Spreadsheet formulas & Escape cells beginning with formula operators. & Export a title starting with an equals sign.\\
+Replayed staff request & Use an explicit target and a revision counter. & Replay an old request after the account changes twice.\\
+Misuse of demo sign-in & Bind to loopback and allow demo login only in demo mode. & Use synthetic data. Disable demo mode outside a classroom walkthrough.\\\bottomrule
+\end{tabularx}\end{table}
+\subsection{What the API may reveal}
+\code{GET /api/resources/5/availability/} returns the resource ID, status, capacity, active count, reserved count, waiting count, remaining seats, and two validity timestamps. Waiting readers have no allocation until the service makes an offer. The endpoint reports zero availability whenever the license is closed.
+
+A local secret, database and private session data stay outside version control. Full personal identifiers have no place in screenshots. Before campus deployment the team would need institutional authentication, a retention policy, transport security and an auditable record of privileged changes.
+\page
+\section{Quality assurance and reviews}
+The initial review identified six issues in the original baseline. We selected two defects that change visible behavior and one gap in delivery evidence. The engineering log distinguishes automated checks from human acceptance.
+\begin{table}[H]\caption{Review follow-up for the candidate.}\small
+\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule
+Issue & Reproduction & Change and verification\\\midrule
+QA-01 & Two identical staff submissions disabled and then re-enabled a reader. The revoked seat stayed revoked. & Specify the intended state. Verify duplicate, stale and concurrent requests. Only one notice goes to the next reader.\\
+QA-02 & A second connection held a write transaction. The home page returned 500 after 8.06 s and recovered when the lock cleared. & Return 503 on SQLite busy or locked errors. An accelerated test checks HTML, JSON and a failed grant, then retries after recovery.\\
+QA-06 & The original main branch contained no workflow. & Add Windows and Ubuntu CI, require coverage of at least 90\% in the workflow and retain results. Verify each remote run on the PR.\\\bottomrule
+\end{tabularx}\end{table}
+\subsection{Review procedure}
+The producer demonstrates the reported behavior. A review leader compares it with FR-10 and the failure policy. A recorder links each issue to its change and test. A reviewer other than the author checks the migration and repeats the scenario in a clean environment. The PR is the place to record that decision.
+
+\key{Status.} Code and regression checks support the two fixes. Human review and release approval require actual participants. No meeting, signature or approval is inferred from the automated run.
+\subsection{Open issues}
+Catalog filtering still processes a full inventory snapshot (QA-03). Reader revisions track freshness but do not provide a full staff audit log (QA-04). A local cache limits repeated login failures and may lose increments under concurrency (QA-05). These limitations matter if the system moves beyond a single-host demonstration.
+\page
+\section{Testing strategy and results}
+\subsection{Test design}
+Our tests progress from deterministic time and policy examples to database transactions and real HTTP requests. The oracle specifies the permitted state after each operation, including cases where the system must leave the stored state unchanged.
+\begin{table}[H]\caption{Boundary values and expected outcomes for an unpaused license.}\small
+\begin{tabularx}{\linewidth}{@{}XX@{}}\toprule
+Condition & Expected result\\\midrule
+Before start / exactly at start & Pending / eligible if capacity exists.\\
+Exactly at the end & Expired. No new grant and no further reading.\\
+One active seat, capacity one & A new reader receives a full refusal.\\
+One reserved seat, capacity one & Only the offer holder can claim it.\\
+Seat creation fails during claim & Roll back and keep the previous offer.\\
+A restart follows queue entry & The live grant and queue survive.\\\bottomrule
+\end{tabularx}\end{table}
+\key{White-box example.} The status function checks pause, start and end in order. Its graph contains 11 edges and 9 nodes with a common exit, giving $V(G)=11-9+2=4$ \cite{mccabe1976}. The four paths end in paused, pending, expired or open. The tests include the exact boundary instants.
+\begin{table}[H]\caption{Windows test run against \code{c4c77b5}.}\small
+\begin{tabularx}{\linewidth}{@{}Xr@{}}\toprule
+Measure & Result\\\midrule
+pytest cases passed / collected & 62 / 62\\
+Elapsed time in this run & 12.89 s\\
+Statements executed in \code{desk} & 886 / 903\\
+Branches taken in \code{desk} & 187 / 198\\
+Combined statement and branch coverage & 97.46\%\\
+Policy and middleware coverage & 100\% each\\\bottomrule
+\end{tabularx}\end{table}
+The coverage denominator excludes migrations, tests and browser JavaScript. The independent connection test returned one winner and four refusals. A separate HTTP test used three clients and restarted the server. The earlier 55-test result belongs to the baseline before seven added regression cases.
+\page
+\subsection{Browser acceptance and API evidence}
+Two students loaded the same one-seat course. Lin acquired it. Zhou submitted the older page and received a refusal, then joined the queue. A staff session independently viewed the report. All three sessions used a single temporary database.
+\begin{figure}[H]\centering
+\includegraphics[width=.79\linewidth,trim=0 120 0 0,clip]{figures/blocked.png}
+\caption{The server rejected the second request. The catalog now offers a place in the queue.}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth,trim=0 345 0 0,clip]{figures/reserved.png}
+\caption{After release, Zhou has five minutes to claim the seat unless the license ends sooner.}
+\end{figure}
+\begin{table}[H]\caption{Observed values from the availability API.}\small
+\begin{tabularx}{\linewidth}{@{}Xrrrr@{}}\toprule
+Step & Active & Reserved & Waiting & Remaining\\\midrule
+Initial & 0 & 0 & 0 & 1\\
+Lin reads, Zhou waits & 1 & 0 & 1 & 0\\
+Lin releases, Zhou has an offer & 0 & 1 & 0 & 0\\
+Zhou claims & 1 & 0 & 0 & 0\\
+Zhou returns & 0 & 0 & 0 & 1\\\bottomrule
+\end{tabularx}\end{table}
+Chrome 158 ran the automated walkthrough at $1400\times845$. The old reading URL returned 403. The expired resource had a disabled action. This measures system behavior only.
+\page
+\section{Formal methods and failure management}
+\subsection{Safety property}
+For a single resource, let $C$ be its capacity. Let $A$ contain users with active seats, $R$ users with valid offers, and $Q$ the ordered queue of users awaiting offers. After synchronization, a legal state satisfies
+\[
+ |A|+|R|\le C,\qquad A\cap R=\emptyset,\qquad
+ (A\cup R)\cap\operatorname{set}(Q)=\emptyset .
+\]
+A new allocation requires an unpaused license with $t_{start}\le t<t_{end}$. Its expiry is $\min(t+\Delta,t_{end})$. For an open license, the public count is $\max(0,C-|A|-|R|)$. Otherwise it is zero.
+\subsection{Why the transitions preserve capacity}
+Initially both sets are empty. A direct grant adds one only if the sum is below $C$. An offer moves one eligible user from $Q$ into $R$ under the same guard. A claim removes one user from $R$ and adds that user to $A$ in one transaction, leaving the sum unchanged. Release removes a grant before promotion. A capacity edit rejects a value below current commitments.
+
+\key{Rejected trace.} With $C=1$, suppose $A=\{\mathrm{Lin}\}$ and $R$ is empty. A second grant to Zhou would make the sum two. After the first commit the second transaction reads the updated state and refuses the grant. When Lin releases, the service offers the seat to Zhou. A third reader still cannot take it.
+\subsection{Executable finite model}
+\code{python tools/model\_check.py} explores three readers, capacities one and two, and four license states. Breadth-first search reached 68 distinct states and examined 470 action transitions including self-loops. No assertion failed. This finite abstraction omits session cookies, wall-clock delays and notification payloads. The database and browser tests cover separate implementation concerns.
+\subsection{Runtime failures}
+A failed insert rolls back the entire claim. A database lock error in a view returns HTTP 503 with a three-second retry hint. The background sweep retries on its next cycle. Reading fails closed when the client cannot verify the current grant. A later request checks the deadline again regardless of the sweep schedule.
+\page
+\section{Metrics, estimation, and DevOps measures}
+\subsection{Complexity and performance}
+The status function has four independent paths. Availability has two, one for a closed license and one for the remaining-seat calculation. Testing both paths alone would miss mistakes with reserved capacity, so the suite also varies the counts.
+
+The benchmark used 12 demonstration resources and 988 synthetic books. Each endpoint received five warm-up requests followed by 40 serial loopback requests. The 38th sorted observation estimates p95. Timing covers the full HTTP response and excludes browser rendering.
+\begin{table}[H]\caption{Baseline measurements on two Windows machines.}\small
+\begin{tabularx}{\linewidth}{@{}Xrrr@{}}\toprule
+Endpoint & Original p95 & Repeat p95 & Team target\\\midrule
+Catalog search & 91.1 ms & 46.7 ms & 500 ms\\
+Availability for resource 5 & 33.5 ms & 17.3 ms & 200 ms\\\bottomrule
+\end{tabularx}\end{table}
+The first run used Python 3.11.9 and the repeat used 3.11.3. The application code matched across \code{d32fd51} and \code{90dc5fc}. The difference cannot establish a speedup. Neither test represents sustained concurrent load.
+\subsection{Intermediate COCOMO estimate}
+We counted 1,762 nonblank, non-comment lines across 23 production Python files at \code{c4c77b5}, excluding migrations, tests and support tools. The organic model uses four non-nominal drivers \cite{boehm1981}. All eleven other multipliers equal one.
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}\toprule
+Driver & Rating & Factor & Reason\\\midrule
+RELY & High & 1.15 & A double grant breaks the license.\\
+DATA & Low & 0.94 & The demonstration catalog is small.\\
+MODP & High & 0.91 & Modular tests check the policy.\\
+TOOL & High & 0.91 & Framework and tooling support the build.\\\bottomrule
+\end{tabular}\end{center}
+The product of multipliers is 0.895176. Estimated effort is $3.2(1.762)^{1.05}(0.895176)=5.19$ person-months. Estimated schedule is $2.5(5.1924)^{0.38}=4.67$ months. These historical model coefficients have no local calibration. The result is a classroom estimate, independent of recorded hours.
+\subsection{Delivery indicators}
+At the original checkpoint, the repository had zero tagged deliveries. PR lead time and change failure rate were undefined because neither series had a sample. Future observations should use PR opening to green main, and failed runs divided by completed runs, respectively.
+\page
+\section{Project management, risk, DevOps and responsibility}
+\subsection{Earned value scenario}
+The group has no verified time sheets for the original checkpoint. In the teaching scenario from the risk register, the budget is 60 person-hours, planned value 54, earned value 44 and assumed actual cost 50. The schedule index $44/54=0.815$ and cost index $44/50=0.88$ suggest deferring optional additions. If that efficiency continued, estimated cost at completion would be $60/0.88=68.18$ person-hours. These values illustrate a decision rule and make no claim about actual expenditure.
+\begin{table}[H]\caption{Selected risk mitigation, monitoring and management actions.}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{27mm}XX@{}}\toprule
+Risk & Mitigation and signal & Response\\\midrule
+Overbooking & Serialize admission and watch the race test. & Stop release if two grants succeed.\\
+Late expiry & Check the exact cutoff and old URLs. & Deny further reads and inspect timestamps.\\
+Long lock & Track 503 responses during allocation. & Retry after checking current state. Investigate long transactions.\\
+Privacy leak & Check all public keys and CSV output. & Withdraw affected exports and review data scope.\\
+Reader replay & Check revision changes and repeated posts. & Keep current state and refresh the form.\\
+Demo failure & Rehearse on one host with two sessions. & Use captured screenshots and the API trace.\\
+Unreviewed AI change & Link changed behavior to tests and reviewers. & Withhold approval pending a human check.\\\bottomrule
+\end{tabularx}\end{table}
+\subsection{Configuration control and responsibility}
+The workflow checks dependencies, Django migrations, lint, formatting, tests and the finite model on Windows and Ubuntu. The candidate goes through a pull request to the protected main branch. After review and verification, the team can tag the approved commit as \code{v1.0}. A successful local run alone cannot establish remote CI status.
+
+The main ethical constraint is to protect the waiting reader's turn while revealing as little personal information as possible. Staff should see only information necessary for their duties. Any future deployment with real identities requires a separate privacy review.
+\page
+\section{Implementation overview}
+\key{Layout.} The \code{desk/} package contains models, policy, services, views and forms. \code{licensedesk/} holds configuration. Templates and bundled assets support local operation. The \code{tests/} directory contains the automatic checks. The \code{evidence/} directory contains test output, the browser trace and benchmark observations.
+\begin{lstlisting}[caption={Windows PowerShell commands from the repository root.}]
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe manage.py check
+.\.venv\Scripts\python.exe -m pytest -q --cov
+.\.venv\Scripts\ruff.exe check .
+.\.venv\Scripts\ruff.exe format --check .
+.\.venv\Scripts\python.exe tools/model_check.py
+.\.venv\Scripts\python.exe run.py --open
+\end{lstlisting}
+The launcher migrates the local database and seeds an empty demonstration installation. Use a regular window and a private window at \url{http://127.0.0.1:8735/}. Separate machines with independent databases cannot demonstrate contention for the same seat.
+\fig{report}{0.74}{The librarian's report summarizes sample holdings and recent grants. The CSV export contains resource-level statistics.}
+\key{AI disclosure.} OpenAI Codex assisted with code, demonstrations, test generation and execution, diagrams, document consolidation, report drafting and presentation preparation. Automated review does not substitute for named human approval. Group members retain responsibility for the submitted claims.
+\page
+\section{Conclusions}
+A released seat can remain unavailable because a waiting reader has first claim. LicenseDesk represents that commitment explicitly. The API exposes it, the service enforces it, and the automated walkthrough observes the exchange from a live grant to an offer and back again.
+
+The evidence supports a single-host classroom deployment. It includes a real HTTP restart, a concurrent last-seat test and a bounded search of allocation states. The next evaluation should measure queue delays and lock contention under concurrent catalog traffic. A campus rollout would also require stronger identity management and staff auditing.
+\appendix
+\section{Traceability matrix}
+\begin{table}[H]\caption{Story, requirement and representative executable check. Full test names appear in \code{docs/srs.md}.}\small
+\begin{tabularx}{\linewidth}{@{}lllX@{}}\toprule
+Story & FR & Module & Check\\\midrule
+US-01 & 01 & views & Registration and password login\\
+US-02 & 02 & forms & Invalid licenses fail validation\\
+US-03 & 03 & queries & Search, filtering and pagination\\
+US-04 & 04, 06 & policy, services & One winner across five connections\\
+US-05 & 05, 09 & services & Repeated release and old URL denial\\
+US-06 & 07, 08 & services & FIFO and exclusive offer ownership\\
+US-07 & 09, 12 & views & Reading requires a live grant\\
+US-08 & 10 & staff & Pause and stale reader form rejection\\
+US-09 & 11 & queries & Aggregate report and safe CSV\\
+US-10 & 12, 15 & run & Restart preserves sessions and queue\\
+US-11 & 13 & views & Favorites and catalog filters\\
+US-12 & 14 & queries & Only nine aggregate API keys\\\bottomrule
+\end{tabularx}\end{table}
+\key{Review regression tests.} The separate \code{tests/test\_recovery.py} suite exercises duplicate and concurrent state requests, invalid parameters, lock recovery and preservation of unrelated errors.
+\page
+\section{Week 12 presentation outline}
+\begin{tabularx}{\linewidth}{@{}llX@{}}\toprule
+Time & Speaking role & Topic and evidence\\\midrule
+0--2 min & Product & A last-seat conflict and the fairness objective.\\
+2--4 min & Product & US-04 and US-06 with their acceptance criteria.\\
+4--6 min & Engineering & Transaction order, access control and API privacy.\\
+6--8 min & Engineering & Five requests, finite model and test limits.\\
+8--10 min & Demo & Refusal, wait, release, reserved count and claim.\\
+10--12 min & Demo & Recovery, CI, review and AI responsibility.\\
+12--15 min & Team & Questions and discussion.\\\bottomrule
+\end{tabularx}
+\section{Weekly reports index}
+The files under \code{weekly-reports/} are retrospective records assembled on 25 December. Their numbering tracks lecture topics. It does not establish historical submission dates. The original evidence baseline is \code{d32fd51}. The candidate regression results use \code{c4c77b5}.
+\begin{table}[H]\caption{Weekly record to report cross-reference.}\small
+\begin{tabularx}{\linewidth}{@{}llX@{}}\toprule
+File & Section & Evidence\\\midrule
+WR01.md & 1 & G5 scope and five-sentence vision\\
+WR02.md & 2 & Process and framework mapping\\
+WR03.md & 3 & Personas, requirements and stories\\
+WR04.md & 4 & Responsibilities, entities and states\\
+WR05.md & 5 & Policy isolation and validation rules\\
+WR06.md & 6 & Architecture and quality scenarios\\
+WR07.md & 7--8 & Threats and review findings\\
+WR08.md & 9 & Boundary and integration tests\\
+WR09.md & 10 & Invariant and rejected trace\\
+WR10.md & 11 & Complexity, estimation and metrics\\
+WR11.md & 12 & Risk, earned value and CI policy\\
+WR12.md & 13--14, A--C & Candidate verification and talk roles\\\bottomrule
+\end{tabularx}\end{table}
+\page
+\bibliographystyle{plain}
+\bibliography{refs}
+\bigskip
+\key{Course materials}\par
+F. Sabah, BJUT TFSE, Fall 2026. The project specification, G5 brief and weekly alignment guide are available in the \href{https://github.com/fswarisdar/BJUT_TFSE/tree/main/ProjectTemplate}{course project template directory}. Chapter order follows the supplied sample. The bibliography uses the editions cited in that sample for the two course texts.
+\end{document}

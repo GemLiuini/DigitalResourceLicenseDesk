@@ -1,0 +1,26 @@
+..............................................................           [100%]
+=============================== tests coverage ================================
+_______________ coverage: platform win32, python 3.11.3-final-0 _______________
+
+Name                                    Stmts   Miss Branch BrPart  Cover   Missing
+-----------------------------------------------------------------------------------
+desk\__init__.py                            0      0      0      0   100%
+desk\context.py                            11      0      2      0   100%
+desk\forms.py                              74      0     18      1    99%   36->40
+desk\management\__init__.py                 0      0      0      0   100%
+desk\management\commands\__init__.py        0      0      0      0   100%
+desk\management\commands\seed_demo.py      32      0     10      0   100%
+desk\middleware.py                         37      0      8      0   100%
+desk\models.py                             93      1      0      0    99%   61
+desk\policy.py                             46      0     12      0   100%
+desk\queries.py                            61      3     18      3    92%   80, 84, 86
+desk\services.py                          229      3     76      2    98%   114, 290-291
+desk\staff.py                             110      6     12      2    93%   66-67, 121-122, 126, 159
+desk\templatetags\__init__.py               0      0      0      0   100%
+desk\templatetags\ui.py                    26      0      0      0   100%
+desk\urls.py                               13      0      2      0   100%
+desk\views.py                             171      4     40      3    97%   90, 101-102, 193, 228->233
+-----------------------------------------------------------------------------------
+TOTAL                                     903     17    198     11    97%
+Required test coverage of 90% reached. Total coverage: 97.46%
+62 passed in 12.89s

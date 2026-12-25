@@ -1,0 +1,60 @@
+{
+  "browser": "158.0.8127.37",
+  "viewport": "1400 x 845",
+  "sessions": 3,
+  "oldURL": 403,
+  "expiredDisabled": true,
+  "columns": [
+    "active",
+    "reserved",
+    "waiting",
+    "remaining"
+  ],
+  "trace": [
+    {
+      "step": "start",
+      "counts": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "step": "queued",
+      "counts": [
+        1,
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "step": "reserved",
+      "counts": [
+        0,
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "step": "claimed",
+      "counts": [
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "step": "returned",
+      "counts": [
+        0,
+        0,
+        0,
+        1
+      ]
+    }
+  ]
+}
