@@ -1,6 +1,6 @@
 # 10. 形式化方法与故障管理（Formal Methods）
 
-> **W12 更新 · c4c77b5**　可在根目录执行 python tools/model_check.py，复跑得到 68 个状态、470 条转换和 0 次违反。QA-02 前台锁超时已补充 503 回归测试。 详见[验收记录](../evidence/README.md)。
+> **W12 更新 · 39047c2**　可在根目录执行 python tools/model_check.py，复跑得到 68 个状态、470 条转换和 0 次违反。QA-02 前台锁超时已补充 503 回归测试。 详见[验收记录](../evidence/README.md)。
 
 **项目** TFSE Fall 2026 · G5 Digital Resource LicenseDesk
 **基线** `d32fd51`

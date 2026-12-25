@@ -10,7 +10,7 @@
 - [工程文档](docs/) · [需求与测试追踪](docs/srs.md) · [WR01–WR12](weekly-reports/) · [最终验收准备](weekly-reports/WR12.md)
 - [验收证据与演示截图](evidence/README.md) · [CI](.github/workflows/ci.yml) · [有限模型](tools/model_check.py)
 
-在 c4c77b5 上复测了 62 项用例。首次启动更新版会自动执行 0002_reader_revision 迁移。馆员启停读者时重复提交同一目标不会反转状态。若出现 503，请稍后刷新，确认当前状态再重试。独立形式化检查可执行 `python tools/model_check.py`。
+应用代码 39047c2 的 62 项本地用例均通过，[Windows 与 Ubuntu 检查](https://github.com/GemLiuini/DigitalResourceLicenseDesk/actions/runs/51778342332)均通过。首次启动更新版会自动执行 0002_reader_revision 迁移。馆员启停读者时重复提交同一目标不会反转状态。若出现 503，请稍后刷新，确认当前状态再重试。独立形式化检查可执行 `python tools/model_check.py`。
 
 ## Windows 10 / 11 上运行
 

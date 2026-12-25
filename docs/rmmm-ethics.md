@@ -1,6 +1,6 @@
 # 12. 项目管理、风险与工程伦理（RMMM & Ethics）
 
-> **W12 更新 · c4c77b5**　QA-01/02 已有回归验证。EVA 仍为假设情景，正式冻结日期和人工批准应按实际情况记录。 详见[验收记录](../evidence/README.md)。
+> **W12 更新 · 39047c2**　QA-01/02 已有回归验证。EVA 仍为假设情景，正式冻结日期和人工批准应按实际情况记录。 详见[验收记录](../evidence/README.md)。
 
 **项目** TFSE Fall 2026 · G5 Digital Resource LicenseDesk
 **基线** `d32fd51` · 2026-12-25

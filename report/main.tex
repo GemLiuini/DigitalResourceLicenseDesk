@@ -44,7 +44,7 @@ A single digital license can serve many readers over time. When its last reader 
 \end{abstract}
 \key{Keywords}\quad concurrent licensing, FIFO, transaction isolation, software testing, model checking
 \vfill
-\key{Code under test}\quad \href{https://github.com/GemLiuini/DigitalResourceLicenseDesk/commit/c4c77b5}{\texttt{c4c77b5}}\quad Python 3.11.3, Django 5.2.20, SQLite\\
+\key{Code under test}\quad \href{https://github.com/GemLiuini/DigitalResourceLicenseDesk/commit/39047c2}{\texttt{39047c2}}\quad Python 3.11.3, Django 5.2.20, SQLite\\
 \key{Repository}\quad \url{https://github.com/GemLiuini/DigitalResourceLicenseDesk}
 \page
 \tableofcontents
@@ -83,7 +83,8 @@ Commit & Change that can be inspected\\\midrule
 \code{2dc6419} & Independent sessions, concurrent requests and restart checks.\\
 \code{d32fd51} & Operating instructions and the baseline used in the original notes.\\
 \code{90dc5fc} & Repository ownership policy. Application code unchanged.\\
-\code{c4c77b5} & Reader revisions, contention handling, CI and regression tests.\\\bottomrule
+\code{c4c77b5} & Reader revisions, contention handling, CI and regression tests.\\
+\code{39047c2} & Portable Chinese offer deadlines and a notification text check.\\\bottomrule
 \end{tabularx}\end{table}
 \key{Definition of done.} Each changed rule needs a passing test, updated documentation and independent review. The project distinguishes local verification from team acceptance. Closing the review is a release decision.
 \page
@@ -235,9 +236,11 @@ QA-02 & A second connection held a write transaction. The home page returned 500
 QA-06 & The original main branch contained no workflow. & Add Windows and Ubuntu CI, require coverage of at least 90\% in the workflow and retain results. Verify each remote run on the PR.\\\bottomrule
 \end{tabularx}\end{table}
 \subsection{Review procedure}
-The producer demonstrates the reported behavior. A review leader compares it with FR-10 and the failure policy. A recorder links each issue to its change and test. A reviewer other than the author checks the migration and repeats the scenario in a clean environment. The PR is the place to record that decision.
+The producer demonstrates the reported behavior. A review leader compares it with FR-10 and the failure policy. A recorder links each issue to its change and test. A reviewer other than the author checks the migration and repeats the scenario in a clean environment. The team can record that decision in \href{https://github.com/GemLiuini/DigitalResourceLicenseDesk/pull/1}{PR 1}.
 
 \key{Status.} Code and regression checks support the two fixes. Human review and release approval require actual participants. No meeting, signature or approval is inferred from the automated run.
+\subsection{A portability defect caught by CI}
+The \href{https://github.com/GemLiuini/DigitalResourceLicenseDesk/actions/runs/51778024969}{first workflow run} passed on Ubuntu but failed eight tests on Windows. Its locale could not encode the Chinese month marker inside a date format string. The fix formats numeric components separately and inserts the literal text in Python. A test checks the recipient's deadline against the stored offer. Both platforms passed in the \href{https://github.com/GemLiuini/DigitalResourceLicenseDesk/actions/runs/51778342332}{next run}.
 \subsection{Open issues}
 Catalog filtering still processes a full inventory snapshot (QA-03). Reader revisions track freshness but do not provide a full staff audit log (QA-04). A local cache limits repeated login failures and may lose increments under concurrency (QA-05). These limitations matter if the system moves beyond a single-host demonstration.
 \page
@@ -255,11 +258,11 @@ Seat creation fails during claim & Roll back and keep the previous offer.\\
 A restart follows queue entry & The live grant and queue survive.\\\bottomrule
 \end{tabularx}\end{table}
 \key{White-box example.} The status function checks pause, start and end in order. Its graph contains 11 edges and 9 nodes with a common exit, giving $V(G)=11-9+2=4$ \cite{mccabe1976}. The four paths end in paused, pending, expired or open. The tests include the exact boundary instants.
-\begin{table}[H]\caption{Windows test run against \code{c4c77b5}.}\small
+\begin{table}[H]\caption{Windows test run against \code{39047c2}.}\small
 \begin{tabularx}{\linewidth}{@{}Xr@{}}\toprule
 Measure & Result\\\midrule
 pytest cases passed / collected & 62 / 62\\
-Elapsed time in this run & 12.89 s\\
+Elapsed time in this run & 12.97 s\\
 Statements executed in \code{desk} & 886 / 903\\
 Branches taken in \code{desk} & 187 / 198\\
 Combined statement and branch coverage & 97.46\%\\
@@ -318,7 +321,7 @@ Availability for resource 5 & 33.5 ms & 17.3 ms & 200 ms\\\bottomrule
 \end{tabularx}\end{table}
 The first run used Python 3.11.9 and the repeat used 3.11.3. The application code matched across \code{d32fd51} and \code{90dc5fc}. The difference cannot establish a speedup. Neither test represents sustained concurrent load.
 \subsection{Intermediate COCOMO estimate}
-We counted 1,762 nonblank, non-comment lines across 23 production Python files at \code{c4c77b5}, excluding migrations, tests and support tools. The organic model uses four non-nominal drivers \cite{boehm1981}. All eleven other multipliers equal one.
+We counted 1,762 nonblank, non-comment lines across 23 production Python files at \code{39047c2}, excluding migrations, tests and support tools. The organic model uses four non-nominal drivers \cite{boehm1981}. All eleven other multipliers equal one.
 \begin{center}\small
 \begin{tabular}{@{}llll@{}}\toprule
 Driver & Rating & Factor & Reason\\\midrule
@@ -329,7 +332,7 @@ TOOL & High & 0.91 & Framework and tooling support the build.\\\bottomrule
 \end{tabular}\end{center}
 The product of multipliers is 0.895176. Estimated effort is $3.2(1.762)^{1.05}(0.895176)=5.19$ person-months. Estimated schedule is $2.5(5.1924)^{0.38}=4.67$ months. These historical model coefficients have no local calibration. The result is a classroom estimate, independent of recorded hours.
 \subsection{Delivery indicators}
-At the original checkpoint, the repository had zero tagged deliveries. PR lead time and change failure rate were undefined because neither series had a sample. Future observations should use PR opening to green main, and failed runs divided by completed runs, respectively.
+At the second workflow checkpoint for PR 1, there were zero tagged deliveries. Time from PR opening to green main was still unobserved. One of the first two CI runs failed (50\%). This tiny sample describes check failures only. It cannot estimate the probability of failure in production.
 \page
 \section{Project management, risk, DevOps and responsibility}
 \subsection{Earned value scenario}
@@ -402,7 +405,7 @@ Time & Speaking role & Topic and evidence\\\midrule
 12--15 min & Team & Questions and discussion.\\\bottomrule
 \end{tabularx}
 \section{Weekly reports index}
-The files under \code{weekly-reports/} are retrospective records assembled on 25 December. Their numbering tracks lecture topics. It does not establish historical submission dates. The original evidence baseline is \code{d32fd51}. The candidate regression results use \code{c4c77b5}.
+The files under \code{weekly-reports/} are retrospective records assembled on 25 December. Their numbering tracks lecture topics. It does not establish historical submission dates. The original evidence baseline is \code{d32fd51}. The candidate regression results use \code{39047c2}.
 \begin{table}[H]\caption{Weekly record to report cross-reference.}\small
 \begin{tabularx}{\linewidth}{@{}llX@{}}\toprule
 File & Section & Evidence\\\midrule

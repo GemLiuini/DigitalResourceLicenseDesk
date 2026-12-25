@@ -1,6 +1,6 @@
 # 7. 安全与隐私（Security & Privacy）
 
-> **W12 更新 · c4c77b5**　管理读者时校验版本与目标状态，锁冲突响应不暴露 SQL 或身份信息。演示均使用虚构身份。 详见[验收记录](../evidence/README.md)。
+> **W12 更新 · 39047c2**　管理读者时校验版本与目标状态，锁冲突响应不暴露 SQL 或身份信息。演示均使用虚构身份。 详见[验收记录](../evidence/README.md)。
 
 **项目** TFSE Fall 2026 · G5 Digital Resource LicenseDesk
 **基线** `d32fd51`

@@ -1,6 +1,6 @@
 # 3. 软件需求规格说明书（SRS）
 
-> **W12 更新 · c4c77b5**　FR-10 补充验收条件为重复停用不得重新启用，旧表单不可覆盖后续变更。新增 reader_revision 关系和 services.set_reader_active，回归见 [test_recovery.py](../tests/test_recovery.py)。数据库锁冲突时网页和 API 均提示重试并返回 503。 详见[验收记录](../evidence/README.md)。
+> **W12 更新 · 39047c2**　FR-10 补充验收条件为重复停用不得重新启用，旧表单不可覆盖后续变更。新增 reader_revision 关系和 services.set_reader_active，回归见 [test_recovery.py](../tests/test_recovery.py)。数据库锁冲突时网页和 API 均提示重试并返回 503。 详见[验收记录](../evidence/README.md)。
 
 **项目** TFSE Fall 2026 · G5 Digital Resource LicenseDesk
 **基线** `d32fd51`

@@ -1,6 +1,6 @@
 # 8. 质量保证与正式技术评审（SQA & FTR）
 
-> **W12 更新 · c4c77b5**　QA-01、QA-02 已在原始版本复现并完成代码修复和回归。QA-01 使用目标状态与独立 ReaderRevision，覆盖重复、并发和陈旧提交。QA-02 在视图事务回滚后处理 SQLite 锁错误，返回 503 与 Retry-After。QA-06 已提供 CI 工作流，人工评审和正式封版须以真实记录为准。下文的开放状态保留原检查时间点。 详见[验收记录](../evidence/README.md)。
+> **W12 更新 · 39047c2**　QA-01、QA-02 已在原始版本复现并完成代码修复和回归。QA-01 使用目标状态与独立 ReaderRevision，覆盖重复、并发和陈旧提交。QA-02 在视图事务回滚后处理 SQLite 锁错误，返回 503 与 Retry-After。QA-06 已提供 CI 工作流，人工评审和正式封版须以真实记录为准。补充 QA-07，Windows 区域设置导致中文预留通知报错，已在 39047c2 修复并通过[Windows 与 Ubuntu 检查](https://github.com/GemLiuini/DigitalResourceLicenseDesk/actions/runs/51778342332)。下文的开放状态保留原检查时间点。 详见[验收记录](../evidence/README.md)。
 
 **项目** TFSE Fall 2026 · G5 Digital Resource LicenseDesk
 **评审基线** `d32fd51` · 检查日期 2026-12-25

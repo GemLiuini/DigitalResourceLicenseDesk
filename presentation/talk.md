@@ -113,9 +113,9 @@ The second case was a long database lock. We reproduced a server error, then add
 
 ### 11 · Review and responsibility · 10:55–11:40
 
-Our workflow checks Windows and Ubuntu, including migrations, formatting, coverage and the finite model. The release decision belongs to the team. A reviewer needs to inspect the changes and check the actual run before tagging the accepted version.
+Our workflow checks Windows and Ubuntu, including migrations, formatting, coverage and the finite model. An early run caught a Windows error in a Chinese date string. Both systems passed after the fix. The release decision belongs to the team. A reviewer needs to inspect the changes and check the actual run before tagging the accepted version.
 
-We used OpenAI Codex to help write and test code, prepare evidence and draft the report. We distinguish measured results from estimates. For instance, our COCOMO result is a model estimate, not a time sheet. The main deployment limitation is still the single local writer.
+We used OpenAI Codex to help write and test code, prepare evidence and draft the report. The COCOMO figure estimates effort. We report measured results separately. The main deployment limitation is still the single local writer.
 
 中文提示：展示真实 PR 和最新 CI 状态。不要把尚未完成的人工签认、发布或现场排练说成已完成。
 

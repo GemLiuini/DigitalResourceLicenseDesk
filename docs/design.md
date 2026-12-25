@@ -1,6 +1,6 @@
 # 5. 软件详细设计与可靠编程（Design）
 
-> **W12 更新 · c4c77b5**　读者管理改为明确的 active 值和 revision。ReaderRevision 与 User 一对一，缺省版本 0，首次改动时创建。请求目标等于当前状态时直接返回，发生变化才比较版本并在事务中递增。 详见[验收记录](../evidence/README.md)。
+> **W12 更新 · 39047c2**　读者管理改为明确的 active 值和 revision。ReaderRevision 与 User 一对一，缺省版本 0，首次改动时创建。请求目标等于当前状态时直接返回，发生变化才比较版本并在事务中递增。 详见[验收记录](../evidence/README.md)。
 
 **项目** TFSE Fall 2026 · G5 Digital Resource LicenseDesk
 **基线** `d32fd51`

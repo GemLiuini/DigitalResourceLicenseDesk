@@ -1,6 +1,6 @@
 # 13. DevOps、配置管理与发布（DevOps）
 
-> **W12 更新 · c4c77b5**　实际 CI 配置见 [ci.yml](../.github/workflows/ci.yml)，已增加形式化模型运行步骤。main 有分支保护，具体审核与状态检查以 GitHub 为准。下列策略及原配置表保留基线语境。报告现已编译，三会话自动验收通过。 详见[验收记录](../evidence/README.md)。
+> **W12 更新 · 39047c2**　实际 CI 配置见 [ci.yml](../.github/workflows/ci.yml)，已增加形式化模型运行步骤。已发起[PR #1](https://github.com/GemLiuini/DigitalResourceLicenseDesk/pull/1)，39047c2 的[Windows 与 Ubuntu 检查](https://github.com/GemLiuini/DigitalResourceLicenseDesk/actions/runs/51778342332)均已通过。main 有分支保护，具体审核与状态检查以 GitHub 为准。下列策略及原配置表保留基线语境。报告现已编译，三会话自动验收通过。 详见[验收记录](../evidence/README.md)。
 
 **项目** TFSE Fall 2026 · G5 Digital Resource LicenseDesk
 **基线** `d32fd51` · 2026-12-25

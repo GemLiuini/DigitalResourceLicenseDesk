@@ -1,6 +1,6 @@
 # 6. 软件架构与质量属性（Architecture）
 
-> **W12 更新 · c4c77b5**　视图事务因 SQLite 锁冲突回滚后由 DatabaseBusy 返回 503。页面不再查询数据库，API 响应采用 JSON。 详见[验收记录](../evidence/README.md)。
+> **W12 更新 · 39047c2**　视图事务因 SQLite 锁冲突回滚后由 DatabaseBusy 返回 503。页面不再查询数据库，API 响应采用 JSON。 详见[验收记录](../evidence/README.md)。
 
 **项目** TFSE Fall 2026 · G5 Digital Resource LicenseDesk
 **基线** `d32fd51`

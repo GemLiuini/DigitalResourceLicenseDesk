@@ -1,13 +1,17 @@
 # G5 验收记录
 
-2026-12-25，Windows / Python 3.11.3 / Django 5.2.20，运行代码 [c4c77b5](https://github.com/GemLiuini/DigitalResourceLicenseDesk/commit/c4c77b5)。隔离虚拟环境使用 requirements-dev.txt 中的版本和临时 SQLite 数据库。报告中的“候选版本”均指该应用代码。文档提交不改变被测应用。
+2026-12-25，Windows / Python 3.11.3 / Django 5.2.20，运行代码 [39047c2](https://github.com/GemLiuini/DigitalResourceLicenseDesk/commit/39047c2)。隔离虚拟环境使用 requirements-dev.txt 中的版本和临时 SQLite 数据库。报告中的“候选版本”均指该应用代码。文档提交不改变被测应用。
 
 ## 代码与模型
 
-- [pytest 原始输出](tests.txt) 中 62 项用例全部通过，耗时 12.89 秒。desk 语句覆盖 886/903，分支覆盖 187/198，合计 1,073/1,101，四舍五入为 97.46%。前端 JS 不在该分母中。pip check、Django check、迁移一致性、Ruff 和格式检查均通过。
+- [pytest 原始输出](tests.txt) 中 62 项用例全部通过，耗时 12.97 秒。desk 语句覆盖 886/903，分支覆盖 187/198，合计 1,073/1,101，四舍五入为 97.46%。前端 JS 不在该分母中。pip check、Django check、迁移一致性、Ruff 和格式检查均通过。
 - [检查器](../tools/model_check.py) 在 Python 3.11 下运行，得到 68 个可达状态和 470 条动作边，无断言失败。运行时请保留 Python 断言。模型边界见 [formal.md](../docs/formal.md)。
 - [QA-01 与 QA-02 回归测试](../tests/test_recovery.py) 涵盖同一状态重复提交、旧表单、两个并发管理请求、非法参数、SQLite 持锁与恢复、无关异常继续抛出。
 - [CI 定义](../.github/workflows/ci.yml) 对发往 main 的 PR 和 main 推送运行。远程结果以 [Actions](https://github.com/GemLiuini/DigitalResourceLicenseDesk/actions) 的对应提交为准。
+
+## 跨平台回归
+
+[PR #1](https://github.com/GemLiuini/DigitalResourceLicenseDesk/pull/1) 的[首轮检查](https://github.com/GemLiuini/DigitalResourceLicenseDesk/actions/runs/51778024969)在 Ubuntu 通过，在 Windows 上 8 个测试因日期格式字符串中的中文字符无法按运行器区域编码处理而失败。39047c2 仅对日期的各数值部分使用格式化指令，将中文标记留给 Python 处理，并在预留测试中核对站内通知和数据库截止时间。修复后的[Windows 与 Ubuntu 检查](https://github.com/GemLiuini/DigitalResourceLicenseDesk/actions/runs/51778342332)均通过。以此为观测截止点，前两轮 CI 中有一轮失败。该比率不代表生产部署故障率。
 
 ## 浏览器验收
 

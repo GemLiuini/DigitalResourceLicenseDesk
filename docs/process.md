@@ -1,6 +1,6 @@
 # 2. 软件过程模型与团队协作（Process）
 
-> **W12 更新 · c4c77b5**　后续增量包含 QA-01 和 QA-02 的修复、CI 与独立模型检查。课程周次为回顾整理顺序。 详见[验收记录](../evidence/README.md)。
+> **W12 更新 · 39047c2**　后续增量包含 QA-01 和 QA-02 的修复、CI 与独立模型检查。课程周次为回顾整理顺序。 详见[验收记录](../evidence/README.md)。
 
 **项目** TFSE Fall 2026 · G5 Digital Resource LicenseDesk
 **基线** `d32fd51`

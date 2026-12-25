@@ -1,6 +1,6 @@
 # 4. 需求建模与功能模型（Requirements Modeling）
 
-> **W12 更新 · c4c77b5**　新增 ReaderRevision，User 对应零或一条修订记录，仅记录状态版本。原图对应业务主流程。 详见[验收记录](../evidence/README.md)。
+> **W12 更新 · 39047c2**　新增 ReaderRevision，User 对应零或一条修订记录，仅记录状态版本。原图对应业务主流程。 详见[验收记录](../evidence/README.md)。
 
 **项目** TFSE Fall 2026 · G5 Digital Resource LicenseDesk
 **基线** `d32fd51`
