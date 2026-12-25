@@ -15,7 +15,10 @@
 <td data-label="读者"><div class="table-title"><span class="avatar">{{u|person|slice:":1"}}</span><b>{{u|person}}</b></div></td>
 <td data-label="账号">{{u.username|mask}}</td><td data-label="账户状态"><span class="badge {% if not u.is_active %}grey{% endif %}">{{u.is_active|yesno:"正常,已停用"}}</span></td><td data-label="使用中">{{u.active_count}}</td><td data-label="候补及预留">{{u.waiting_count}}</td>
 <td data-label="登记日期">{{u.date_joined|date:"Y.m.d"}}</td>
-<td data-label="操作"><form action="{% url 'toggle-reader' u.pk %}" method="post" {% if u.is_active %}data-confirm="停用读者“{{u|person}}”会收回其席位并取消所有候补。"{% endif %}>{% csrf_token %}<button class="link {% if u.is_active %}warn{% endif %}">{{u.is_active|yesno:"停用,启用"}}</button></form></td>
+<td data-label="操作"><form action="{% url 'toggle-reader' u.pk %}" method="post" {% if u.is_active %}data-confirm="停用读者“{{u|person}}”会收回其席位并取消所有候补。"{% endif %}>{% csrf_token %}
+<input type="hidden" name="active" value="{{ u.is_active|yesno:'0,1' }}">
+<input type="hidden" name="revision" value="{{ u.reader_revision.version|default:'0' }}">
+<button class="link {% if u.is_active %}warn{% endif %}">{{u.is_active|yesno:"停用,启用"}}</button></form></td>
 </tr>{% empty %}<tr><td colspan="7"><div class="empty">没有找到读者</div></td></tr>{% endfor %}
 </tbody></table></div>
 </section>{% include 'desk/pages.html' %}
