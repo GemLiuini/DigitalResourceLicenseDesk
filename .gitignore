@@ -14,3 +14,10 @@ htmlcov/
 .DS_Store
 *.log
 staticfiles/
+report/authors.tex
+report/*.aux
+report/*.bbl
+report/*.blg
+report/*.out
+report/*.toc
+coverage.xml

@@ -9,7 +9,7 @@ from django.contrib.auth.models import User
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import IntegrityError, transaction
 from django.db.models import Count, Q
-from django.http import HttpResponse
+from django.http import HttpResponse, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
@@ -95,6 +95,7 @@ def readers(request):
     q = request.GET.get("q", "").strip()[:60]
     rows = (
         User.objects.filter(is_staff=False, is_superuser=False)
+        .select_related("reader_revision")
         .filter(Q(username__icontains=q) | Q(first_name__icontains=q))
         .annotate(
             active_count=Count("seats", filter=Q(seats__ended_at=None), distinct=True),
@@ -128,7 +129,19 @@ def add_reader(request):
 @staff_only
 @require_POST
 def toggle_reader(request, pk):
-    user = services.toggle_reader(request.user, pk)
+    target = request.POST.get("active")
+    revision = request.POST.get("revision", "")
+    if target not in ("0", "1") or not (
+        revision.isascii() and revision.isdecimal() and len(revision) <= 10
+    ):
+        return HttpResponseBadRequest("读者状态参数无效，请刷新后重试。")
+    try:
+        user = services.set_reader_active(
+            request.user, pk, active=target == "1", version=int(revision)
+        )
+    except Refusal as exc:
+        messages.error(request, exc.message)
+        return redirect("readers")
     messages.success(request, "读者已启用" if user.is_active else "账号已停用，席位与候补已清理")
     return redirect("readers")
 

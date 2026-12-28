@@ -4,6 +4,14 @@
 
 **Windows 快速启动**　安装 Python 3.11 或更高版本，拉取完整仓库，在本地项目目录双击 [start.bat](start.bat)。首次启动要联网安装依赖。浏览器会打开[资源大厅](http://127.0.0.1:8735/)，点「登录 / 注册」即可选择演示身份。
 
+## 课程材料
+
+- [英文报告 PDF](report/main.pdf) · [LaTeX 源码](report/main.tex) · [逐页讲稿与问答](presentation/talk.md)
+- [工程文档](docs/) · [需求与测试追踪](docs/srs.md) · [WR01–WR12](weekly-reports/) · [最终验收准备](weekly-reports/WR12.md)
+- [验收证据与演示截图](evidence/README.md) · [CI](.github/workflows/ci.yml) · [有限模型](tools/model_check.py)
+
+应用代码 39047c2 的 62 项本地用例均通过，[Windows 与 Ubuntu 检查](https://github.com/GemLiuini/DigitalResourceLicenseDesk/actions/runs/51778342332)均通过。首次启动更新版会自动执行 0002_reader_revision 迁移。馆员启停读者时重复提交同一目标不会反转状态。若出现 503，请稍后刷新，确认当前状态再重试。独立形式化检查可执行 `python tools/model_check.py`。
+
 ## Windows 10 / 11 上运行
 
 ### 1. 取得代码
@@ -145,4 +153,4 @@ python3 start.py --open
 
 授权策略负责人、借还与候补流程负责人、文档负责人均待小组确认。相关代码可从 [授权策略](desk/policy.py)、[席位与候补服务](desk/services.py)、[读者端](desk/views.py)、[馆员端](desk/staff.py) 和 [自动化测试](tests/) 进入。
 
-**AI 使用声明**　项目开发使用了 OpenAI Codex 辅助梳理需求、编写和修改代码、制作示例内容与界面、设计和执行测试、起草本 README。成员信息、职责分配及人工评审结论由小组据实确认。
+**AI 使用声明**　项目开发使用了 OpenAI Codex 辅助梳理需求、编写和修改代码、制作示例内容与界面、设计和执行测试、起草本 README、整理回顾性工程文档、辅助复测与撰写报告和答辩材料。成员信息、职责分配及人工评审结论由小组据实确认。

@@ -88,9 +88,19 @@ def test_reader_registration_preserves_staff_permissions(librarian, staff):
     assert not user.is_staff
     result = librarian.get("/manage/readers/")
     assert "学员甲" in result.content.decode() and user.username not in result.content.decode()
-    assert librarian.post(f"/manage/readers/{staff.pk}/toggle/").status_code == 404
-    for state in (False, True):
-        assert librarian.post(f"/manage/readers/{user.pk}/toggle/").url == "/manage/readers/"
+    assert (
+        librarian.post(
+            f"/manage/readers/{staff.pk}/toggle/", {"active": "0", "revision": "0"}
+        ).status_code
+        == 404
+    )
+    for revision, state in enumerate((False, True)):
+        assert (
+            librarian.post(
+                f"/manage/readers/{user.pk}/toggle/", {"active": int(state), "revision": revision}
+            ).url
+            == "/manage/readers/"
+        )
         user.refresh_from_db()
         assert user.is_active is state
 

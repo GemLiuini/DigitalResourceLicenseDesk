@@ -143,3 +143,10 @@ class Bookmark(models.Model):
 class DemoAccount(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="demo_account")
     code = models.CharField(max_length=16, unique=True)
+
+
+class ReaderRevision(models.Model):
+    """One row per changed reader. Accounts without a row start at revision zero."""
+
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="reader_revision")
+    version = models.PositiveIntegerField(default=0)
